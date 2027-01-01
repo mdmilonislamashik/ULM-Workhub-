@@ -33,7 +33,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        if (prefs.getString("access_token", null) != null) showHome() else showLogin()
+        showCover()
     }
 
     private fun base(): LinearLayout {
@@ -49,6 +49,24 @@ class MainActivity : Activity() {
         return col
     }
 
+    private fun showCover() {
+        val col = base()
+        col.gravity = Gravity.CENTER
+        col.setPadding(dp(26), dp(26), dp(26), dp(34))
+        val hero = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(24), dp(30), dp(24), dp(30)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(17,48,82), Color.rgb(12,25,48), bg)).apply { cornerRadius = dp(30).toFloat() } }
+        col.addView(hero, LinearLayout.LayoutParams(-1, dp(490)))
+        val logo = ImageView(this).apply { setImageResource(R.drawable.ulm_logo); scaleType = ImageView.ScaleType.FIT_CENTER; elevation = dp(18).toFloat() }
+        hero.addView(logo, LinearLayout.LayoutParams(dp(148), dp(148)).apply { bottomMargin = dp(26) })
+        logo.rotationY = -20f; logo.alpha = .25f; logo.animate().rotationY(0f).alpha(1f).setDuration(950).start()
+        hero.addView(label("ULM WORKHUB", 28, Color.WHITE, true).apply { gravity = Gravity.CENTER; letterSpacing = .14f })
+        hero.addView(label("YOUR DIGITAL WORKSPACE", 12, cyan, true).apply { gravity = Gravity.CENTER; letterSpacing = .16f; setPadding(0,dp(12),0,dp(12)) })
+        hero.addView(label("Work  •  Sell  •  Buy  •  Earn", 15, muted, false).apply { gravity = Gravity.CENTER })
+        val enter = button("TAP TO ENTER WORKHUB")
+        hero.addView(enter, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(38) })
+        enter.setOnClickListener { if (prefs.getString("access_token", null) != null) showHome() else showLogin() }
+        hero.alpha = 0f; hero.animate().alpha(1f).setDuration(700).start()
+        col.addView(label("A smarter place to work and grow", 12, muted, false).apply { gravity = Gravity.CENTER; setPadding(0,dp(22),0,0) })
+    }
     private fun showLogin() {
         val col = base()
         val logo = ImageView(this).apply {
