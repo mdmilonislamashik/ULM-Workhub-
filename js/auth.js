@@ -134,6 +134,7 @@
 
     if (data.session) {
       await syncLocalUser(data.user);
+      try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
       return {
         ok: true,
         user: data.user,
@@ -167,6 +168,7 @@
     if (error) return { ok: false, message: error.message };
 
     await syncLocalUser(data.user);
+    try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
     return {
       ok: true,
       user: data.user,
@@ -333,6 +335,7 @@
       showMessage(result.message, result.ok ? "success" : "error");
 
       if (result.ok && result.authenticated) {
+        try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
         setTimeout(() => location.replace("/index.html"), 500);
       }
     });
