@@ -44,6 +44,7 @@
         const { data, error } = await client.auth.getSession();
         if (!error && data?.session?.user) {
           try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
+          window.ULMShowAuthTransitionLoader?.("সেশন পাওয়া গেছে, হোম পেজ প্রস্তুত হচ্ছে…");
           window.location.replace("/index.html");
           return;
         }
