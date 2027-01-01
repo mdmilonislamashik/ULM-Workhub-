@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private val bg = Color.rgb(8, 15, 29)
     private val panel = Color.rgb(17, 29, 48)
     private val cyan = Color.rgb(85, 221, 243)
+    private val muted = Color.rgb(153, 174, 199)
     private var root: LinearLayout? = null
     private val callbackUri = "ulmworkhub://auth-callback"
 
