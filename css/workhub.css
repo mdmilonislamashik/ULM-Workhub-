@@ -138,3 +138,12 @@ body{
 .home-bottom-cta p{max-width:560px}
 @media(max-width:1000px){.home-core-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-v2 .hero-grid{grid-template-columns:1fr}.hero-dashboard{max-width:650px}.home-flow-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.hero-v2{padding:112px 0 52px;min-height:auto}.hero-v2 h1{font-size:clamp(43px,13vw,60px)}.hero-v2 .actions{display:grid;grid-template-columns:1fr}.hero-v2 .actions .btn{width:100%}.home-quick-section{padding:24px 0 45px}.home-section-head{align-items:flex-start;flex-direction:column}.home-core-grid{grid-template-columns:1fr}.home-core-card{min-height:220px}.home-flow-section{padding:45px 0}.home-bottom-cta .container{align-items:flex-start;flex-direction:column;padding:24px}.home-bottom-cta .btn{width:100%}.dash-stat{padding:14px}.dash-stat strong{font-size:25px}}
+
+
+/* Shared 3D brand mark from the welcome cover */
+.nav .logo{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;font-size:inherit;line-height:1;white-space:nowrap}
+.nav .logo-mark{display:block;width:48px;height:48px;flex:0 0 48px;filter:drop-shadow(0 5px 12px rgba(0,210,255,.28))}
+.nav .logo-word{font-size:25px;font-weight:950;letter-spacing:.045em;color:#f7fbff}
+.nav .logo-word span{color:#35d9f2}
+@media(max-width:850px){.nav .logo-mark{width:45px;height:45px;flex-basis:45px}.nav .logo-word{font-size:23px}}
+@media(max-width:500px){.nav .logo{gap:7px}.nav .logo-mark{width:40px;height:40px;flex-basis:40px}.nav .logo-word{font-size:20px;letter-spacing:.025em}}
