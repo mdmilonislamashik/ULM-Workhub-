@@ -93,7 +93,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     enhanceAuthPage();
-    renderLoginSessionState();
+    // Login pages intentionally do not display an active-session banner or logout prompt.
   });
 
   const observer = new MutationObserver(() => enhancePasswords());
