@@ -18,6 +18,15 @@ end $;
 
 
 
+
+create or replace function public.get_verified_seller_ids(p_seller_ids uuid[])
+returns uuid[] language sql stable security definer set search_path=pg_catalog,public as $
+  select coalesce(array_agg(id),'{}'::uuid[]) from public.profiles
+  where id=any(coalesce(p_seller_ids,'{}'::uuid[])) and seller_verified=true and account_status='active'
+$;
+revoke all on function public.get_verified_seller_ids(uuid[]) from public;
+grant execute on function public.get_verified_seller_ids(uuid[]) to anon,authenticated;
+
 create table if not exists public.seller_verification_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
