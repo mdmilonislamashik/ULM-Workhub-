@@ -267,7 +267,7 @@
         location.pathname + location.search + location.hash;
 
       const redirect = encodeURIComponent(
-        currentPage.startsWith("/") ? currentPage : "/dashboard"
+        currentPage.startsWith("/") ? currentPage : "/"
       );
 
       location.replace(`/login.html?redirect=${redirect}`);
@@ -372,7 +372,7 @@
     });
 
     googleRegisterBtn?.addEventListener("click", () => {
-      googleLogin("/dashboard");
+      googleLogin("/");
     });
   });
 })();
