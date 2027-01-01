@@ -79,18 +79,15 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
   const client = window.SF_SUPABASE;
   // An existing authenticated session always bypasses the intro and login.
   if (client) {
-    for (let attempt = 0; attempt < 24; attempt++) {
-      try {
-        const { data, error } = await client.auth.getSession();
-        if (!error && data?.session?.user) {
-          try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
-          window.location.replace("/index.html");
-          return;
-        }
-      } catch (error) {
-        console.warn("ULM WorkHub welcome session check:", error);
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (!error && data?.session?.user) {
+        try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
+        window.location.replace("/index.html");
+        return;
       }
-      await sleep(250);
+    } catch (error) {
+      console.warn("ULM WorkHub welcome session check:", error);
     }
   }
 
