@@ -1,6 +1,41 @@
 (() => {
 "use strict";
 const OWNER_EMAIL="ulmworkhub@gmail.com";
+
+function installPageLoader(){
+ if(window.__ULM_PAGE_LOADER__)return;window.__ULM_PAGE_LOADER__=true;
+ const style=document.createElement("style");style.id="ulm-page-loader-style";style.textContent=`
+ #ulmPageLoader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#17294a 0,#080e1b 56%,#050810 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+ #ulmPageLoader.is-active{opacity:1;visibility:visible;pointer-events:auto}
+ #ulmPageLoader .loader-card{display:grid;justify-items:center;gap:14px;padding:28px 34px;border:1px solid #ffffff1c;border-radius:24px;background:#101b2bdc;box-shadow:0 24px 80px #0009;backdrop-filter:blur(16px)}
+ #ulmPageLoader img{width:68px;height:68px;filter:drop-shadow(0 8px 20px #22c8e855);animation:ulmLogoFloat 1.4s ease-in-out infinite}
+ #ulmPageLoader .loader-ring{width:28px;height:28px;border:3px solid #ffffff22;border-top-color:#54dff5;border-right-color:#8d7aff;border-radius:50%;animation:ulmSpin .75s linear infinite}
+ #ulmPageLoader strong{font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.16em;color:#eef7ff}
+ #ulmPageLoader small{font:11px system-ui,sans-serif;color:#8fa5c0}
+ @keyframes ulmSpin{to{transform:rotate(360deg)}}@keyframes ulmLogoFloat{50%{transform:translateY(-4px) scale(1.03)}}
+ @media(prefers-reduced-motion:reduce){#ulmPageLoader *{animation:none!important;transition:none!important}}
+ `;document.head.appendChild(style);
+ const overlay=document.createElement("div");overlay.id="ulmPageLoader";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
+ overlay.innerHTML='<div class="loader-card"><img src="/assets/brand/ulm-workhub-mark.svg" alt=""><div class="loader-ring"></div><strong>ULM WORKHUB</strong><small>Loading your workspace…</small></div>';
+ (document.body||document.documentElement).appendChild(overlay);
+ let hideTimer;const show=()=>{clearTimeout(hideTimer);overlay.classList.add("is-active");};
+ const hide=()=>{overlay.classList.remove("is-active");};
+ window.ULMShowPageLoader=show;window.ULMHidePageLoader=hide;
+ window.addEventListener("pageshow",hide);window.addEventListener("load",()=>hide());
+ document.addEventListener("click",event=>{
+  const link=event.target.closest("a[href]");if(!link)return;
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  if(link.target&&link.target!=="_self"||link.hasAttribute("download"))return;
+  let url;try{url=new URL(link.href,location.href)}catch{return}
+  if(url.origin!==location.origin||url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
+  show();hideTimer=setTimeout(hide,4500);
+ },true);
+ document.addEventListener("submit",event=>{
+  const form=event.target;if(!(form instanceof HTMLFormElement))return;
+  if(form.checkValidity())show();
+ },true);
+}
+
 const primary=[
 ["Home","/","⌂"],["Jobs","/jobs.html","💼"],["Projects","/projects.html","📁"],
 ["Marketplace","/marketplace.html","🛍️"],["Wallet","/wallet.html","৳"],["Dashboard","/dashboard.html","◉"]
@@ -16,7 +51,7 @@ function loadScript(src){return new Promise((resolve,reject)=>{const url=new URL
 async function authReady(){if(window.SFAuth&&window.SF_SUPABASE)return true;try{if(!window.supabase)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");if(!window.ULM_WORKHUB_CONFIG&&!window.ULMFLIX_CONFIG)await loadScript("/js/config.js");if(!window.SF_SUPABASE)await loadScript("/js/supabase-client.js");if(!window.SFAuth)await loadScript("/js/auth.js");return !!(window.SFAuth&&window.SF_SUPABASE);}catch(e){console.warn("WorkHub auth unavailable",e);return false;}}
 function styles(){if(document.getElementById("ulm-nav-v3"))return;const s=document.createElement("style");s.id="ulm-nav-v3";s.textContent=`
 [data-site-nav] .logo{display:flex;align-items:center;gap:10px;min-width:0}
-[data-site-nav] .logo-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;font-weight:1000;color:white;background:linear-gradient(145deg,#8cf2ff,#287ce7 52%,#182c6c);border:1px solid #9de1ff;box-shadow:inset 0 2px 4px #ffffff88,0 5px 18px #00aeff38}
+[data-site-nav] .logo-mark{width:42px;height:42px;display:block;object-fit:contain;filter:drop-shadow(0 5px 12px #20c9f455)}
 [data-site-nav] .logo-copy{display:flex;flex-direction:column;line-height:1.05;white-space:nowrap}
 [data-site-nav] .logo-copy strong{font-size:17px;font-weight:950;color:#f7faff}
 [data-site-nav] .logo-copy em{font-style:normal;color:#54dff5}
@@ -42,10 +77,10 @@ function styles(){if(document.getElementById("ulm-nav-v3"))return;const s=docume
 [data-site-nav] .account-meta small{display:block;color:#9aabc0;margin-top:4px}
 [data-site-nav] .logout{color:#ff8992!important}
 @media(max-width:980px){[data-site-nav] .desktop-nav{display:none}}
-@media(max-width:520px){[data-site-nav] .logo-mark{width:36px;height:36px}[data-site-nav] .logo-copy strong{font-size:15px}[data-site-nav] .logo-copy small{font-size:8px}[data-site-nav] .site-menu{right:3%;top:68px}}
+@media(max-width:520px){[data-site-nav] .logo-mark{width:38px;height:38px}[data-site-nav] .logo-copy strong{font-size:15px}[data-site-nav] .logo-copy small{font-size:8px}[data-site-nav] .site-menu{right:3%;top:68px}}
 `;document.head.appendChild(s);}
-function build(){const nav=document.querySelector("[data-site-nav]");if(!nav||nav.dataset.ready==="3")return;nav.dataset.ready="3";styles();const p=path();const link=([label,href,icon])=>'<a class="'+(p===href||(href!=="/"&&p.endsWith(href))?"active":"")+'" href="'+href+'"><span>'+icon+'</span><span>'+label+'</span></a>';
-nav.innerHTML='<a class="logo" href="/" aria-label="ULM WorkHub home"><span class="logo-mark">UW</span><span class="logo-copy"><strong>ULM <em>WorkHub</em></strong><small>WORK · SELL · BUY · PLAY</small></span></a><div class="desktop-nav">'+primary.map(x=>'<a class="'+(p===x[1]||(x[1]!=="/"&&p.endsWith(x[1]))?"active":"")+'" href="'+x[1]+'">'+x[2]+' '+x[0]+'</a>').join("")+'</div><div class="nav-right"><div id="navAuth"><a class="btn btn-primary" href="/login.html">Login / Register</a></div><button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div><div class="site-menu" id="siteMenu" hidden><div class="site-menu-head"><b>Explore WorkHub</b><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div><div class="menu-group-label">Main workspace</div><div class="site-menu-links">'+primary.map(link).join("")+'</div><button class="more-toggle" id="moreToggle" type="button" aria-expanded="false"><span>＋ More tools & services</span><span>⌄</span></button><div class="more-links" id="moreLinks" hidden>'+more.map(link).join("")+'</div><div class="menu-group-label">Account & help</div><div class="site-menu-links"><a href="/login.html"><span>↪</span><span>Sign in / Register</span></a><a href="/privacy.html"><span>🔒</span><span>Privacy</span></a><a href="/terms.html"><span>📄</span><span>Terms</span></a></div></div>';
+function build(){installPageLoader();const nav=document.querySelector("[data-site-nav]");if(!nav||nav.dataset.ready==="3")return;nav.dataset.ready="3";styles();const p=path();const link=([label,href,icon])=>'<a class="'+(p===href||(href!=="/"&&p.endsWith(href))?"active":"")+'" href="'+href+'"><span>'+icon+'</span><span>'+label+'</span></a>';
+nav.innerHTML='<a class="logo" href="/" aria-label="ULM WorkHub home"><img class="logo-mark" src="/assets/brand/ulm-workhub-mark.svg" alt="" width="42" height="42"><span class="logo-copy"><strong>ULM <em>WorkHub</em></strong><small>WORK · SELL · BUY · PLAY</small></span></a><div class="desktop-nav">'+primary.map(x=>'<a class="'+(p===x[1]||(x[1]!=="/"&&p.endsWith(x[1]))?"active":"")+'" href="'+x[1]+'">'+x[2]+' '+x[0]+'</a>').join("")+'</div><div class="nav-right"><div id="navAuth"><a class="btn btn-primary" href="/login.html">Login / Register</a></div><button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div><div class="site-menu" id="siteMenu" hidden><div class="site-menu-head"><b>Explore WorkHub</b><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div><div class="menu-group-label">Main workspace</div><div class="site-menu-links">'+primary.map(link).join("")+'</div><button class="more-toggle" id="moreToggle" type="button" aria-expanded="false"><span>＋ More tools & services</span><span>⌄</span></button><div class="more-links" id="moreLinks" hidden>'+more.map(link).join("")+'</div><div class="menu-group-label">Account & help</div><div class="site-menu-links"><a href="/login.html"><span>↪</span><span>Sign in / Register</span></a><a href="/privacy.html"><span>🔒</span><span>Privacy</span></a><a href="/terms.html"><span>📄</span><span>Terms</span></a></div></div>';
 const menu=nav.querySelector("#siteMenu"),trigger=nav.querySelector("#menuTrigger"),moreBtn=nav.querySelector("#moreToggle"),moreLinks=nav.querySelector("#moreLinks");
 const setMenu=o=>{menu.hidden=!o;trigger.setAttribute("aria-expanded",String(o));};
 trigger.addEventListener("click",()=>setMenu(menu.hidden));nav.querySelector("#menuClose").addEventListener("click",()=>setMenu(false));
