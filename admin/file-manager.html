@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager | ULM WorkHub Admin</title>
+<link rel="stylesheet" href="/admin/admin-v3.css">
+<style>
+.fm{padding:24px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.workspace{display:grid;grid-template-columns:280px 1fr;gap:16px}.tree,.files{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px}.tree button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px;border-radius:8px;cursor:pointer}.tree button.active{background:#eef2ff;font-weight:700}.file-row{display:grid;grid-template-columns:minmax(180px,1fr) 130px 100px 220px;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #eee}.muted{color:#667085}.empty{padding:35px;text-align:center;color:#667085}.danger{color:#b42318}.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:20px;z-index:1000}.modal.open{display:grid}.card{background:#fff;border-radius:16px;padding:20px;width:min(760px,100%);max-height:90vh;overflow:auto}.input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:8px}textarea{min-height:300px;font-family:ui-monospace,monospace}.crumb{font-weight:700;margin-bottom:8px}.pathbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.pathbar button{border:0;background:#f2f4f7;border-radius:8px;padding:7px 10px;cursor:pointer}.file-actions{display:flex;gap:6px;flex-wrap:wrap}.badge{font-size:12px;padding:4px 8px;border-radius:999px;background:#f2f4f7}@media(max-width:800px){.workspace{grid-template-columns:1fr}.file-row{grid-template-columns:1fr 90px}.file-row>*:nth-child(n+3){display:none}}
+</style>
+</head>
+<body>
+<header class="admin-top"><button class="icon-btn mobile-menu" id="menu">☰</button><a class="brand" href="/admin">ULM <span>WORKHUB</span></a><div class="top-search"><span>⌕</span><input id="search" placeholder="File name..."></div><div class="top-actions"><a class="icon-btn" href="/admin">← Admin</a></div></header>
+<div class="admin-layout">
+<aside class="sidebar" id="sidebar"><div class="side-brand"><div class="side-mark">U</div><div><strong>WorkHub</strong><small>Owner Console</small></div></div><div class="nav-label">Control center</div><nav class="nav"><a href="/admin">⌂ Overview</a><a href="/admin/operations.html">⚙ Operations</a><a href="/admin/payment-operations.html">💳 Payment Review</a><a href="/admin/payment-methods.html">▣ Payment Methods</a><a href="/admin/users.html">◉ Users</a><a href="/admin/projects.html">▣ Projects</a><a href="/admin/applications.html">▤ Applications</a><a href="/admin/earnings.html">৳ Income & 80/20</a><a href="/admin/payouts.html">↗ Payouts</a><a href="/admin/security.html">♢ Security</a><a class="active" href="/admin/file-manager.html">▤ File Manager</a></nav></aside>
+<main class="admin-main"><div class="fm">
+<div class="page-head"><div><div class="eyebrow">ADMIN FILE MANAGEMENT</div><h1>File Manager</h1><p class="muted">Create, edit, upload, download and organize workspace files in this browser. This manager does not directly modify files on your local disk or server.</p></div></div>
+<div class="toolbar"><button class="btn btn-primary" id="newFolder">+ New folder</button><button class="btn" id="newPage">+ New HTML page</button><label class="btn">Upload files<input id="upload" type="file" multiple hidden></label><button class="btn" id="refresh">↻ Refresh</button></div>
+<div class="workspace"><section class="tree"><h3>Workspace</h3><div id="tree"></div></section><section class="files"><div class="pathbar"><button id="up">↑ Up</button><div class="crumb" id="crumb">/</div></div><div id="list"></div></section></div>
+</div></main></div>
+<div class="modal" id="modal"><div class="card"><h2 id="modalTitle">Create</h2><div id="modalBody"></div><div class="toolbar"><button class="btn btn-primary" id="save">Save</button><button class="btn" id="cancel">Cancel</button></div></div></div>
+<script src="../js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><script src="../js/supabase-client.js"></script><script src="js/admin-auth.js"></script>
+<script>
+(()=>{'use strict';
+const KEY='ulm_workhub_admin_file_manager_v2';
+const $=id=>document.getElementById(id);
+const norm=p=>{p=String(p||'/').replace(/\\/g,'/');if(!p.startsWith('/'))p='/'+p;return p.replace(/\/{2,}/g,'/').replace(/\/$/,'')||'/'};
+const parent=p=>{const a=norm(p).split('/');a.pop();return a.join('/')||'/'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({files:[],folders:[{path:'/',name:'Workspace'}]});
+let state;try{state=JSON.parse(localStorage.getItem(KEY)||'');}catch(e){state=null}if(!state||!Array.isArray(state.files)||!Array.isArray(state.folders))state=fresh();
+let current='/';let action=null;
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function children(){return {files:state.files.filter(x=>norm(x.path)===current),folders:state.folders.filter(x=>norm(parent(x.path))===current&&norm(x.path)!=='/')}}
+function renderTree(){let html='<button class="active" data-path="/">📁 Workspace</button>';state.folders.filter(x=>norm(x.path)!=='/').sort((a,b)=>a.path.localeCompare(b.path)).forEach(x=>{const depth=Math.max(0,x.path.split('/').length-2);html+=`<button style="padding-left:${12+depth*16}px" data-path="${esc(x.path)}">📁 ${esc(x.name)}</button>`});$('tree').innerHTML=html;$('tree').querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{current=norm(b.dataset.path);render()});$('tree').querySelectorAll('button').forEach(b=>b.classList.toggle('active',norm(b.dataset.path||'/')===current))}
+function render(){current=norm(current);$('crumb').textContent=current;renderTree();const {files,folders}=children();let html='';folders.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>html+=`<div class="file-row"><div>📁 <b>${esc(x.name)}</b></div><div><span class="badge">Folder</span></div><div>—</div><div class="file-actions"><button class="btn" data-open="${esc(x.path)}">Open</button><button class="btn danger" data-del-folder="${esc(x.path)}">Delete</button></div></div>`);files.sort((a,b)=>a.name.localeCompare(b.name)).forEach((x,i)=>html+=`<div class="file-row"><div>📄 <b>${esc(x.name)}</b></div><div>${esc(x.type||'file')}</div><div>${Number(x.size||0).toLocaleString()} B</div><div class="file-actions"><button class="btn" data-edit="${i}">Edit</button><button class="btn" data-download="${i}">Download</button><button class="btn danger" data-del-file="${i}">Delete</button></div></div>`);$('list').innerHTML=html||'<div class="empty">This folder is empty.</div>';
+$('list').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{current=norm(b.dataset.open);render()});
+$('list').querySelectorAll('[data-del-folder]').forEach(b=>b.onclick=()=>{const p=norm(b.dataset.delFolder);if(state.folders.some(x=>norm(x.path).startsWith(p+'/'))||state.files.some(x=>{const q=norm(x.path);return q===p||q.startsWith(p+'/')})){alert('Folder is not empty. Delete its contents first.');return}if(confirm('Delete this folder?')){state.folders=state.folders.filter(x=>norm(x.path)!==p);current=parent(p);persist()}});
+$('list').querySelectorAll('[data-del-file]').forEach(b=>b.onclick=()=>{const target=children().files[Number(b.dataset.delFile)];if(target&&confirm('Delete '+target.name+'?')){state.files=state.files.filter(x=>x!==target);persist()}});
+$('list').querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadFile(children().files[Number(b.dataset.download)]));
+$('list').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editFile(children().files[Number(b.dataset.edit)]));}
+function downloadFile(x){if(!x)return;const blob=x.dataUrl?dataURLtoBlob(x.dataUrl):new Blob([x.content||''],{type:x.type||'application/octet-stream'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=x.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function dataURLtoBlob(u){const parts=u.split(','),head=parts[0],bin=atob(parts[1]||''),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:(head.match(/data:(.*?);/)||[])[1]||'application/octet-stream'})}
+function openModal(title,body,fn){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('open');action=fn;setTimeout(()=>{const el=$('modalBody').querySelector('input,textarea');if(el)el.focus()},0)}
+function close(){action=null;$('modal').classList.remove('open')}
+function editFile(x){if(!x)return;if(typeof x.content!=='string'){alert('This uploaded binary file cannot be edited here.');return}openModal('Edit '+x.name,`<textarea id="content" spellcheck="false"></textarea>`,()=>{x.content=$('content').value;x.size=x.content.length;x.dataUrl=null;close();persist()});$('content').value=x.content}
+$('cancel').onclick=close;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))close()});$('save').onclick=()=>{if(action)action()};
+$('newFolder').onclick=()=>openModal('Create folder','<input class="input" id="name" placeholder="Folder name" autocomplete="off">',()=>{const n=$('name').value.trim().replace(/[\/]/g,'');if(!n)return;const p=norm(current+'/'+n);if(state.folders.some(x=>norm(x.path)===p)){alert('Folder already exists.');return}state.folders.push({path:p,name:n});close();persist()});
+$('newPage').onclick=()=>openModal('Create HTML page','<input class="input" id="name" placeholder="page.html" autocomplete="off"><br><br><textarea id="content" spellcheck="false"><!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>New WorkHub Page</title></head>
+<body>
+<h1>New WorkHub Page</h1>
+</body>
+</html></textarea>',()=>{let n=$('name').value.trim();if(!n)return;if(!/\.html?$/i.test(n))n+='.html';const p=norm(current+'/'+n);if(state.files.some(x=>norm(x.path)===p)){alert('File already exists.');return}const content=$('content').value;state.files.push({path:p,name:n,type:'text/html',size:content.length,content});close();persist()});
+$('upload').onchange=async e=>{for(const file of e.target.files){const existing=state.files.find(x=>norm(x.path)===norm(current+'/'+file.name));if(existing){if(!confirm(file.name+' already exists. Replace it?'))continue;state.files=state.files.filter(x=>x!==existing)}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});state.files.push({path:norm(current+'/'+file.name),name:file.name,type:file.type||'application/octet-stream',size:file.size,dataUrl:data})}e.target.value='';persist()};
+$('refresh').onclick=render;$('up').onclick=()=>{if(current!=='/'){current=parent(current);render()}};$('search').oninput=e=>{const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#list .file-row').forEach(r=>r.style.display=!q||r.textContent.toLowerCase().includes(q)?'grid':'none')};render();
+})();
+</script>
+</body></html>

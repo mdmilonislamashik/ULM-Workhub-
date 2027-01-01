@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payouts | ULM WorkHub</title><meta name="description" content="Connect a verified Bangladesh payment method and request a payout from your available eligible balance.">
+<link rel="stylesheet" href="css/workhub.css"><style>
+.uh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.uh-card{background:var(--panel,#10151d);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px}
+.uh-card h3{margin-top:0} .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(0,220,180,.1);color:#63f1d1;font-size:12px}
+.big{font-size:32px;font-weight:800} .muted{color:#94a3b8}
+.notice{padding:14px;border-radius:14px;background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.18)}
+.list{display:grid;gap:10px} .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px;border-radius:12px;background:rgba(255,255,255,.03)}
+input,select{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0c1118;color:inherit}
+label{display:block;font-size:13px;color:#aeb8c6;margin-bottom:6px}
+</style></head><body><nav class="nav" data-site-nav></nav><main><div class="container">
+<section class="panel" style="margin-top:28px"><span class="eyebrow">WITHDRAWAL CENTER</span><h1>Withdraw your eligible balance</h1><p class="muted">Connect a verified Bangladesh payment method and request a payout from your available eligible balance.</p></section>
+<section class="section"><div class="uh-grid">
+<div class="uh-card"><span class="badge">CLIENT SHARE</span><div class="big" id="client">৳0</div><p class="muted">Eligible client reward balance</p></div>
+<div class="uh-card"><span class="badge">PLATFORM SHARE</span><div class="big" id="platform">৳0</div><p class="muted">Platform revenue is not user-withdrawable.</p></div>
+</div></section>
+<section class="section"><div class="panel"><h2>Add Bangladesh payment method</h2><div class="split"><div><label>Method</label><select id="method"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank transfer</option></select></div><div><label>Account / wallet</label><input id="account" placeholder="Your verified account number"></div></div><br><button class="btn" onclick="add()">Save method</button></div></section>
+<section class="section"><div class="panel"><h2>Request payout</h2><div class="split"><div><label>Amount (BDT)</label><input id="amount" type="number" min="1" placeholder="1000"></div><div><label>Saved method</label><select id="saved"></select></div></div><br><button class="btn btn-primary" onclick="withdraw()">Request payout</button><p class="muted">Production payout must use server-side KYC/eligibility, minimum thresholds, fraud checks and payment-provider webhooks.</p></div></section>
+</div></main><footer class="footer"><div>ULM WorkHub • Work, Sell, Buy, Play & Earn</div><div class="footer-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="support.html">Support Center</a><a href="contact.html">Contact</a></div><div class="footer-links"><a href="monetization.html">Monetization</a><a href="guides.html">Guides</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script><script src="js/workhub.js"></script><script src="js/navbar.js"></script><script>
+let wallet=null, savedMethod=null;
+const escP=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+async function refresh(){
+  try{await ULMMarketplace.requireUser();}catch(e){return;}
+  const {data,error}=await SF_SUPABASE.rpc('get_my_wallet');
+  if(error){WH.toast(error.message||'Could not load wallet');return;}
+  wallet=data||{available_balance:0,pending_balance:0,total_earned:0};
+  client.textContent=WH.currency(wallet.available_balance);
+  platform.textContent=WH.currency(0);
+  saved.innerHTML='<option value="">Enter a payout method below</option>';
+}
+async function add(){
+  const a=account.value.trim(); if(!a)return WH.toast('Enter an account.');
+  savedMethod={method:method.value,account:a};
+  saved.innerHTML=`<option value="0">${escP(method.value)} • ${escP(a)}</option>`;
+  WH.toast('Method selected for this payout request.');
+}
+async function withdraw(){
+  const n=Number(amount.value), m=savedMethod;
+  if(!m)return WH.toast('Save/select a payout method first.');
+  if(!n||n<=0)return WH.toast('Enter a valid payout amount.');
+  const {error}=await SF_SUPABASE.rpc('request_payout',{p_amount:n,p_method:m.method,p_destination:m.account});
+  if(error){WH.toast(error.message||'Payout request failed');return;}
+  WH.toast('Payout request submitted for admin review.');
+  amount.value=''; refresh();
+}
+refresh();
+</script><div style="text-align:center;margin:25px"><a class="btn btn-primary" href="payment-center.html">Open Payment Center</a></div><script src="/js/sw-register.js"></script>
+<script src="/js/auth-guard.js"></script><script src="/js/ads.js"></script>
+</body></html>

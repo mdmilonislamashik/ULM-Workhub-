@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ads Manager | ULM WorkHub Admin</title>
+<link rel="stylesheet" href="/admin/admin-v3.css">
+<style>
+.ads-wrap{padding:24px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:20px}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d0d5dd;border-radius:9px}
+.switch{display:flex;gap:10px;align-items:center}.switch input{width:auto}.notice{padding:12px;border-radius:10px;background:#eef4ff;margin:12px 0}.danger{background:#fff1f0;color:#b42318}.slots{display:grid;gap:12px}.slot{padding:14px;border:1px solid #eaecf0;border-radius:12px;background:#fafafa}.muted{color:#667085}.code{font-family:ui-monospace,monospace;font-size:12px;background:#f2f4f7;padding:2px 5px;border-radius:5px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="admin-top">
+<button class="icon-btn mobile-menu" id="menu">☰</button>
+<a class="brand" href="index.html">ULM <span>WORKHUB</span></a>
+<div class="top-search"><input placeholder="Ads, placements, revenue..."></div>
+<div class="top-actions"><a class="icon-btn" href="../index.html">View site</a></div>
+</header>
+<div class="admin-layout">
+<aside class="sidebar" id="sidebar">
+<div class="nav-label">Control center</div>
+<nav class="nav">
+<a href="index.html">⌂ Overview</a><a href="operations.html">⚙ Operations</a>
+<a href="payment-operations.html">💳 Payment Review</a><a href="payment-methods.html">▣ Payment Methods</a>
+<a href="users.html">◉ Users</a><a href="projects.html">▣ Projects</a><a href="applications.html">▤ Applications</a>
+<a href="earnings.html">৳ Income & 80/20</a><a href="payouts.html">↗ Payouts</a>
+<a class="active" href="ads.html">▤ Ads Manager</a><a href="security.html">♢ Security</a>
+<a href="compliance.html">✓ Compliance</a><a href="settings.html">☷ Settings</a>
+</nav>
+</aside>
+<main class="admin-main"><div class="ads-wrap">
+<div class="page-head"><div><div class="eyebrow">SITEWIDE MONETIZATION</div><h1>Ads Manager</h1><p class="muted">Configure approved advertising inventory for the public website. Admin pages never render ads.</p></div></div>
+<div id="notice" class="notice" hidden></div>
+
+<div class="grid">
+<section class="panel">
+<h2>AdSense provider</h2>
+<div class="field switch"><input id="enabled" type="checkbox"><label for="enabled">Enable advertising</label></div>
+<div class="field"><label for="publisher">AdSense Publisher ID</label><input id="publisher" placeholder="ca-pub-1234567890123456"></div>
+<div class="field switch"><input id="autoAds" type="checkbox"><label for="autoAds">Enable Auto ads</label></div>
+<div class="field switch"><input id="consent" type="checkbox" checked><label for="consent">Require advertising consent</label></div>
+<p class="muted">Use only the publisher ID supplied by your approved Google AdSense account. Do not enter payment credentials or secrets here.</p>
+</section>
+
+<section class="panel">
+<h2>Sitewide placements</h2>
+<div class="slots">
+<div class="slot"><b>Global Top</b><p class="muted">Shown below the public navigation.</p><input id="topSlot" placeholder="Ad unit slot ID"></div>
+<div class="slot"><b>Global Mid</b><p class="muted">Shown inside the main content area.</p><input id="midSlot" placeholder="Ad unit slot ID"></div>
+<div class="slot"><b>Global Bottom</b><p class="muted">Shown above the public footer.</p><input id="bottomSlot" placeholder="Ad unit slot ID"></div>
+</div>
+</section>
+</div>
+
+<section class="panel" style="margin-top:16px">
+<h2>How sitewide ads work</h2>
+<p class="muted">The public pages load <span class="code">/js/ads.js</span>. When advertising is enabled and consent is available, the script renders the configured Top, Mid and Bottom placements automatically. Existing page-specific ad slots remain supported.</p>
+<div class="field switch"><input id="preview" type="checkbox"><label for="preview">Show placement preview boxes when ads are not configured</label></div>
+<button class="btn btn-primary" id="save">Save advertising settings</button>
+<button class="btn" id="reload">Reload from server</button>
+</section>
+</div></main></div>
+
+<script src="../js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/supabase-client.js"></script>
+<script src="js/admin-auth.js"></script>
+<script>
+(()=> {
+"use strict";
+const $=id=>document.getElementById(id), notice=$("notice");
+const msg=(text,bad=false)=>{notice.hidden=false;notice.textContent=text;notice.className="notice"+(bad?" danger":"");setTimeout(()=>notice.hidden=true,5000)};
+const getForm=()=>({
+ enabled:$("enabled").checked,
+ publisher_id:$("publisher").value.trim(),
+ auto_ads:$("autoAds").checked,
+ require_consent:$("consent").checked,
+ top_slot:$("topSlot").value.trim(),
+ mid_slot:$("midSlot").value.trim(),
+ bottom_slot:$("bottomSlot").value.trim()
+});
+function fill(v){
+  $("enabled").checked=!!v.enabled;
+  $("publisher").value=v.publisher_id||"";
+  $("autoAds").checked=!!v.auto_ads;
+  $("consent").checked=v.require_consent!==false;
+  $("topSlot").value=v.top_slot||"";
+  $("midSlot").value=v.mid_slot||"";
+  $("bottomSlot").value=v.bottom_slot||"";
+}
+async function load(){
+  try{
+    const {data,error}=await SF_SUPABASE.from("ad_settings").select("*").eq("id",1).maybeSingle();
+    if(error) throw error;
+    if(data) fill(data);
+    else msg("No ad settings row exists yet. Run the supplied ad_settings migration first.",true);
+  }catch(e){msg(e.message||"Could not load advertising settings.",true)}
+}
+$("save").onclick=async()=>{
+  const v=getForm();
+  if(v.enabled && !/^ca-pub-\d{16}$/.test(v.publisher_id)){msg("Enter a valid AdSense publisher ID such as ca-pub-1234567890123456.",true);return}
+  try{
+    const {error}=await SF_SUPABASE.from("ad_settings").upsert({...v,id:1,updated_at:new Date().toISOString()},{onConflict:"id"});
+    if(error) throw error;
+    localStorage.setItem("ulm_ads_runtime_config_v1",JSON.stringify(v));
+    msg("Advertising settings saved.");
+  }catch(e){msg(e.message||"Could not save advertising settings.",true)}
+};
+$("reload").onclick=load;
+$("menu")?.addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+load();
+})();
+</script>
+<script src="/js/sw-register.js"></script>
+</body></html>

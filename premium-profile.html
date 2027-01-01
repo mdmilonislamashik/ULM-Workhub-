@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Premium Profile | ULM WorkHub</title><link rel="stylesheet" href="css/main.css"><style>
+body{background:#070a0f}.premium-wrap{padding:110px 18px 70px}.premium-shell{max-width:1050px;margin:auto}.hero{padding:34px;border:1px solid rgba(66,230,176,.18);border-radius:24px;background:radial-gradient(circle at 85% 15%,rgba(66,230,176,.16),transparent 32%),linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.025));box-shadow:0 25px 80px rgba(0,0,0,.25)}.eyebrow{color:#42e6b0;font-size:11px;font-weight:900;letter-spacing:.16em}.hero h1{font-size:42px;margin:8px 0}.hero p{max-width:720px;color:#9aa7b5;line-height:1.7}.access-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;margin-top:16px}.card{padding:24px;border:1px solid #25303c;border-radius:18px;background:#0d141c}.price{font-size:48px;font-weight:950;letter-spacing:-.05em}.price small{font-size:14px;color:#8e9cab;font-weight:600}.features{display:grid;gap:9px;margin:18px 0}.features div{padding:12px;border:1px solid #202b36;border-radius:10px;color:#cbd4dc}.locked{position:relative;overflow:hidden}.blurred{filter:blur(7px);user-select:none;opacity:.45}.lock-overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(7,10,15,.35),rgba(7,10,15,.9));text-align:center;padding:25px}.lock-box{max-width:460px}.btn-pay{display:inline-flex;padding:13px 18px;border-radius:11px;background:#42e6b0;color:#04120d;font-weight:900;border:0;cursor:pointer}.success{border-color:rgba(66,230,176,.4)}.contact{display:grid;grid-template-columns:1fr 1fr;gap:12px}.contact div{padding:15px;border-radius:12px;background:#101923;border:1px solid #25303c}.muted{color:#8e9cab}@media(max-width:750px){.access-grid,.contact{grid-template-columns:1fr}.hero h1{font-size:32px}.premium-wrap{padding-top:90px}}
+</style></head><body><nav class="nav scrolled" data-site-nav></nav><main class="premium-wrap"><div class="premium-shell"><section class="hero"><div class="eyebrow">ULM WORKHUB · PREMIUM PROFILE</div><h1>Professional profile access</h1><p>Clients can preview the professional profile for free. The full profile, portfolio details and direct contact section are unlocked after a single fixed payment.</p></section><div id="status" style="margin-top:14px"></div><div id="lockedView" class="access-grid"><section class="card locked"><div class="blurred"><h2>Professional overview</h2><p>Experienced freelance professional delivering reliable digital work with a focus on clear communication, quality execution and client-ready delivery.</p><div class="features"><div>✓ Professional background & service overview</div><div>✓ Portfolio and selected work details</div><div>✓ Working process and delivery terms</div><div>✓ Direct contact and hiring information</div></div></div><div class="lock-overlay"><div class="lock-box"><div style="font-size:35px">🔒</div><h2>Premium details are locked</h2><p class="muted">Unlock the full profile for one fixed payment of <strong style="color:#42e6b0">৳499</strong>.</p><button class="btn-pay" id="payBtn">Unlock Premium Profile · ৳499</button><p class="muted" style="font-size:11px;margin-top:10px">Secure checkout via SSLCommerz. One-time payment.</p></div></div></section><aside class="card"><div class="eyebrow">FIXED PRICE</div><div class="price">৳499 <small>one-time</small></div><div class="features"><div>✓ Full profile access</div><div>✓ Portfolio details</div><div>✓ Direct contact section</div><div>✓ No recurring charge</div></div><button class="btn-pay" style="width:100%;justify-content:center" id="payBtn2">Pay & Open Profile</button></aside></div><section id="unlocked" class="card success" hidden style="margin-top:16px"><div class="eyebrow">PREMIUM ACCESS GRANTED</div><h2 id="ownerName">Premium Professional Profile</h2><p class="muted">Thank you. Your payment has been verified and the full profile is now available.</p><div class="features"><div><strong>Professional overview</strong><br><span class="muted">A complete client-facing profile with services, process, portfolio and hiring information.</span></div><div><strong>Service model</strong><br><span class="muted">Clear scope, fixed deliverables, transparent communication and client-focused delivery.</span></div><div><strong>Portfolio access</strong><br><span class="muted">Selected work and project capabilities can be presented here.</span></div></div><div class="contact"><div><strong>Contact</strong><br><span id="contactEmail" class="muted">Connected account email</span></div><div><strong>Hiring</strong><br><span class="muted">Available for client projects through ULM WorkHub.</span></div></div></section></div></main><script src="js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script><script src="js/navbar.js"></script><script>
+(async () => {
+  "use strict";
+  const status = document.getElementById("status");
+  const locked = document.getElementById("lockedView");
+  const unlocked = document.getElementById("unlocked");
+  const nameEl = document.getElementById("ownerName");
+  const emailEl = document.getElementById("contactEmail");
+  const payButtons = [document.getElementById("payBtn"), document.getElementById("payBtn2")].filter(Boolean);
+
+  function msg(text, bad = false) {
+    status.innerHTML =
+      '<div style="padding:12px 14px;border-radius:11px;border:1px solid ' +
+      (bad ? "rgba(255,107,122,.25)" : "rgba(66,230,176,.25)") +
+      ";background:" + (bad ? "rgba(255,107,122,.06)" : "rgba(66,230,176,.06)") +
+      ";color:" + (bad ? "#ff9aa5" : "#8cf0cf") + '">' +
+      String(text) + "</div>";
+  }
+  function unlock(displayName) {
+    locked.hidden = true;
+    unlocked.hidden = false;
+    nameEl.textContent = displayName || "Premium Professional Profile";
+  }
+  function loginUrl() {
+    const target = location.pathname + location.search;
+    return "/login?redirect=" + encodeURIComponent(target || "/premium-profile");
+  }
+
+  try {
+    const client = window.SF_SUPABASE;
+    if (!client) {
+      msg("Supabase client is not available. Check js/supabase-config.js.", true);
+      return;
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("payment") === "success") msg("Payment completed. Checking access...");
+    if (params.get("payment") === "failed") msg("Payment could not be verified. Please try again.", true);
+
+    const { data: userData, error: userError } = await client.auth.getUser();
+    if (userError) console.warn("Premium profile auth check:", userError.message);
+
+    const user = userData?.user;
+    if (!user) {
+      payButtons.forEach(button => button.onclick = () => { location.href = loginUrl(); });
+      return;
+    }
+
+    emailEl.textContent = user.email || "Connected account email";
+    let profile = null;
+    const { data: profiles, error: profileError } = await client
+      .from("profiles").select("id,display_name,role").eq("id", user.id).limit(1);
+    if (profileError) console.warn("Premium profile data lookup skipped:", profileError.message);
+    else profile = Array.isArray(profiles) ? (profiles[0] || null) : profiles;
+
+    const displayName =
+      profile?.display_name || user.user_metadata?.name ||
+      user.user_metadata?.full_name || user.email?.split("@")[0] ||
+      "Premium Professional Profile";
+
+    if (profile?.role === "admin") {
+      unlock(displayName);
+      return;
+    }
+
+    async function checkAccess() {
+      const { data: sessionData } = await client.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        payButtons.forEach(button => button.onclick = () => { location.href = loginUrl(); });
+        return false;
+      }
+      const response = await fetch("/api/profile-access-status", {
+        headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+        cache: "no-store"
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const raw = await response.text();
+      let data = {};
+      if (contentType.includes("application/json")) {
+        try { data = JSON.parse(raw); } catch (_) {}
+      }
+      if (data.unlocked === true) {
+        unlock(displayName);
+        return true;
+      }
+      if (data.setupRequired) msg(data.error, true);
+      else if (!response.ok) msg(data.error || "Could not check Premium Profile access.", true);
+      return false;
+    }
+
+    await checkAccess();
+
+    async function pay() {
+      payButtons.forEach(b => { b.disabled = true; b.textContent = "Opening secure checkout..."; });
+      try {
+        const { data: sessionData } = await client.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (!token) { location.href = loginUrl(); return; }
+
+        const response = await fetch("/api/create-profile-access-session", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: "{}",
+          cache: "no-store"
+        });
+        const contentType = response.headers.get("content-type") || "";
+        const raw = await response.text();
+        let data = {};
+        if (contentType.includes("application/json")) {
+          try { data = JSON.parse(raw); } catch (_) {}
+        }
+        if (data.unlocked) {
+          unlock(displayName);
+          return;
+        }
+        if (!response.ok || !data.url) {
+          throw new Error(data.error || "Checkout could not be created.");
+        }
+        location.href = data.url;
+      } catch (error) {
+        console.error("Premium checkout error:", error);
+        msg(error?.message || "Payment initialization failed.", true);
+        payButtons.forEach(b => {
+          b.disabled = false;
+          b.textContent = b.id === "payBtn2" ? "Pay & Open Profile" : "Unlock Premium Profile · ৳499";
+        });
+      }
+    }
+    payButtons.forEach(button => button.onclick = pay);
+  } catch (error) {
+    console.error("Premium Profile error:", error);
+    msg(error?.message || "Premium Profile could not be loaded.", true);
+  }
+})();
+</script><script src="/js/sw-register.js"></script>
+<script src="js/ads.js"></script><script src="/js/auth-guard.js"></script></body></html>
