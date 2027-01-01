@@ -187,6 +187,7 @@
     const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
+    window.ULMShowAuthTransitionLoader?.("Google লগইন প্রস্তুত হচ্ছে…");
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -201,6 +202,7 @@
     });
 
     if (error) {
+      const loader=document.getElementById("authTransitionLoader"); if(loader){loader.hidden=true;loader.style.display="none";}
       console.error("Google login error:", error);
       showMessage(error.message, "error");
       return { ok: false, error };
@@ -308,6 +310,7 @@
       showMessage(result.message, result.ok ? "success" : "error");
 
       if (result.ok) {
+        window.ULMShowAuthTransitionLoader?.("সফলভাবে লগইন হয়েছে, হোম পেজ প্রস্তুত হচ্ছে…");
         const redirect = safeRedirect(
           new URLSearchParams(location.search).get("redirect"),
           "/index.html"
@@ -336,6 +339,7 @@
 
       if (result.ok && result.authenticated) {
         try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
+        window.ULMShowAuthTransitionLoader?.("অ্যাকাউন্ট প্রস্তুত হচ্ছে…");
         setTimeout(() => location.replace("/index.html"), 500);
       }
     });
