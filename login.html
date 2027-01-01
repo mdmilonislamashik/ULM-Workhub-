@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ulm-login-session-check">
 <head>
+<style>html.ulm-login-session-check body{visibility:hidden}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login | ULM WorkHub</title>
 <link rel="stylesheet" href="css/workhub.css">
@@ -34,6 +35,27 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/auth.js"></script>
+<script>
+(async () => {
+  const client = window.SF_SUPABASE;
+  if (client) {
+    for (let attempt = 0; attempt < 16; attempt++) {
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (!error && data?.session?.user) {
+          try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
+          window.location.replace("/index.html");
+          return;
+        }
+      } catch (error) {
+        console.warn("ULM WorkHub login session check:", error);
+      }
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+  }
+  document.documentElement.classList.remove("ulm-login-session-check");
+})();
+</script>
 <script src="/js/navbar.js"></script>
 <script src="/js/sw-register.js"></script>
 <script src="js/security-ui.js"></script>
