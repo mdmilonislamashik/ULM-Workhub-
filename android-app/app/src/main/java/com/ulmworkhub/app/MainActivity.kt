@@ -1,0 +1,189 @@
+package com.ulmworkhub.app
+
+import android.app.Activity
+import android.os.Bundle
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
+import android.widget.*
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.io.OutputStreamWriter
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private val prefs by lazy { getSharedPreferences("ulm_workhub_session", MODE_PRIVATE) }
+    private val supabaseUrl = "https://vmxmkrwkwgbsvjpckeix.supabase.co"
+    private val supabaseKey = "sb_publishable_M7AmLQjVdj6-1lQ2n-MjbQ_q0WOnnfk"
+    private val bg = Color.rgb(8, 15, 29)
+    private val panel = Color.rgb(17, 29, 48)
+    private val cyan = Color.rgb(85, 221, 243)
+    private var root: LinearLayout? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        if (prefs.getString("access_token", null) != null) showHome() else showLogin()
+    }
+
+    private fun base(): LinearLayout {
+        val scroll = ScrollView(this).apply { setBackgroundColor(bg); isFillViewport = true }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(28), dp(24), dp(32))
+        }
+        scroll.addView(col)
+        setContentView(scroll)
+        root = col
+        return col
+    }
+
+    private fun showLogin() {
+        val col = base()
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.ulm_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        col.addView(logo, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(16) })
+        col.addView(label("ULM WORKHUB", 24, Color.WHITE, true).apply { letterSpacing = .12f })
+        col.addView(label("Your digital workspace", 14, Color.rgb(153, 174, 199), false).apply { setPadding(0, dp(6), 0, dp(26)) })
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+            background = rounded(panel, 22)
+        }
+        col.addView(card, LinearLayout.LayoutParams(-1, -2))
+        card.addView(label("Welcome back", 23, Color.WHITE, true))
+        card.addView(label("Sign in to your ULM WorkHub account", 13, Color.rgb(159, 177, 200), false).apply { setPadding(0, dp(6), 0, dp(20)) })
+        val email = EditText(this).apply {
+            hint = "Email address"; setSingleLine(); textSize = 15f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
+            inputType = 33; background = rounded(Color.rgb(25, 41, 63), 12); setPadding(dp(14), 0, dp(14), 0)
+        }
+        val password = EditText(this).apply {
+            hint = "Password"; setSingleLine(); textSize = 15f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
+            inputType = 129; background = rounded(Color.rgb(25, 41, 63), 12); setPadding(dp(14), 0, dp(14), 0)
+        }
+        card.addView(email, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(12) })
+        card.addView(password, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(18) })
+        val login = button("Login")
+        card.addView(login, LinearLayout.LayoutParams(-1, dp(52)))
+        login.setOnClickListener {
+            val e = email.text.toString().trim()
+            val p = password.text.toString()
+            if (e.isBlank() || p.isBlank()) { toast("Enter your email and password."); return@setOnClickListener }
+            login.isEnabled = false; login.text = "Signing in…"
+            hideKeyboard()
+            worker.execute {
+                val result = signIn(e, p)
+                runOnUiThread {
+                    login.isEnabled = true; login.text = "Login"
+                    if (result.first) showHome() else toast(result.second)
+                }
+            }
+        }
+        card.addView(label("Secure sign-in • Powered by Supabase Auth", 11, Color.rgb(125, 150, 178), false).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
+        })
+        col.addView(label("Work • Sell • Buy • Earn", 13, Color.rgb(153, 174, 199), true).apply { setPadding(0, dp(22), 0, 0) })
+    }
+
+    private fun signIn(email: String, password: String): Pair<Boolean, String> {
+        return try {
+            val connection = (URL("$supabaseUrl/auth/v1/token?grant_type=password").openConnection() as HttpURLConnection)
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 15000; connection.readTimeout = 15000
+            connection.setRequestProperty("apikey", supabaseKey)
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.doOutput = true
+            val body = JSONObject().put("email", email).put("password", password)
+            OutputStreamWriter(connection.outputStream).use { it.write(body.toString()) }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream.bufferedReader().use { it.readText() }
+            connection.disconnect()
+            val json = JSONObject(text)
+            if (code in 200..299 && json.has("access_token")) {
+                prefs.edit().putString("access_token", json.getString("access_token"))
+                    .putString("email", email).apply()
+                true to "Signed in"
+            } else {
+                false to (json.optString("msg").ifBlank { json.optString("message").ifBlank { "Login failed. Check your details." } })
+            }
+        } catch (e: Exception) {
+            false to "Connection error. Please try again."
+        }
+    }
+
+    private fun showHome() {
+        val col = base()
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val logo = ImageView(this).apply { setImageResource(R.drawable.ulm_logo) }
+        top.addView(logo, LinearLayout.LayoutParams(dp(48), dp(48)))
+        top.addView(label("ULM Workhub", 20, Color.WHITE, true).apply { setPadding(dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+        val out = TextView(this).apply { text = "Logout"; setTextColor(cyan); textSize = 13f; setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        top.addView(out); out.setOnClickListener { prefs.edit().clear().apply(); showLogin() }
+        col.addView(top, LinearLayout.LayoutParams(-1, dp(58)))
+        col.addView(label("Your workspace, all in one place.", 22, Color.WHITE, true).apply { setPadding(0, dp(28), 0, dp(6)) })
+        col.addView(label("Choose where you want to go next.", 13, Color.rgb(153, 174, 199), false).apply { setPadding(0, 0, 0, dp(22)) })
+        val tiles = listOf(
+            "Jobs & Projects" to "/jobs.html",
+            "Marketplace" to "/marketplace.html",
+            "Wallet & Payments" to "/wallet.html",
+            "Earn Hub" to "/earn.html",
+            "Game Center" to "/games.html",
+            "Dashboard" to "/dashboard"
+        )
+        tiles.forEach { (title, path) ->
+            val tile = TextView(this).apply {
+                text = "$title   ›"; textSize = 16f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(18), 0, dp(18), 0); background = rounded(panel, 16)
+            }
+            col.addView(tile, LinearLayout.LayoutParams(-1, dp(64)).apply { bottomMargin = dp(12) })
+            tile.setOnClickListener { openWebsite(path) }
+        }
+        col.addView(label("ULM Workhub • Version 10.0.0", 11, Color.rgb(112, 135, 163), false).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(22), 0, 0)
+        })
+    }
+
+    private fun openWebsite(path: String) {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ulm-workhub.vercel.app$path")))
+    }
+
+    private fun label(text: String, size: Int, color: Int, bold: Boolean) = TextView(this).apply {
+        this.text = text; textSize = size.toFloat(); setTextColor(color)
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun button(text: String) = TextView(this).apply {
+        this.text = text; textSize = 16f; typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.rgb(5, 19, 34)); gravity = Gravity.CENTER
+        background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, Color.rgb(103, 133, 255))).apply { cornerRadius = dp(14).toFloat() }
+    }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat()
+        setStroke(dp(1), Color.rgb(40, 59, 82))
+    }
+
+    private fun hideKeyboard() {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+            .hideSoftInputFromWindow(root?.windowToken, 0)
+    }
+
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    override fun onDestroy() { super.onDestroy(); worker.shutdown() }
+}
