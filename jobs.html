@@ -1,16 +1,244 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Find freelance and remote online work on ULM WorkHub."><title>Jobs | ULM WorkHub</title><link rel="stylesheet" href="css/workhub.css"></head><body><nav class="nav" data-site-nav></nav>
-<main class="dashboard"><div class="container">
-<section class="panel"><span class="eyebrow">WORK MARKETPLACE</span><h1>Find work that fits your skills</h1><p class="muted">Live jobs are loaded from Supabase. Proposals and saved jobs are tied to your account.</p><div class="actions"><a class="btn btn-primary" href="#post">Post a Job</a><a class="btn" href="dashboard.html">My activity</a></div></section>
-<section class="section"><div class="searchbar"><input id="search" class="field" placeholder="Search web development, lead generation, design..."><select id="sort" class="field"><option value="new">Newest</option><option value="budget_desc">Highest budget</option></select></div><div id="jobs" class="grid"><div class="empty">Loading jobs…</div></div></section>
-<section id="post" class="panel"><h2>Post a job</h2><p class="muted">Jobs are stored in the production database and are immediately visible as published listings.</p><form id="jobForm" class="form-grid"><div class="field"><label>Job title</label><input id="jt" required maxlength="180"></div><div class="field"><label>Budget (BDT)</label><input id="jb" type="number" min="1" step="0.01" required></div><div class="field full"><label>Description</label><textarea id="jd" minlength="20" maxlength="5000" required></textarea></div><div class="field"><label>Category</label><select id="jc"><option>Web Development</option><option>Design</option><option>Marketing</option><option>Data Entry</option><option>Writing</option><option>AI & Automation</option><option>SEO</option><option>Lead Generation</option><option>Translation</option><option>Virtual Assistant</option></select></div><div class="field"><label>Deadline</label><input id="jdate" type="date"></div><div class="full"><button class="btn btn-primary">Publish job</button></div></form><div id="jobMsg" class="notice" hidden></div></section>
-</div></main><div class="toast"></div><div class="quick-links"><a href="payment-center.html">💳 Payment Center</a><a href="support.html">🛟 Support Center</a><a href="games.html#code-lab">🧪 Code Lab</a></div><footer class="footer"><div>ULM WorkHub • Work, buy, sell, play and earn points</div><div class="footer-links"><a href="features.html">100+ Features</a><a href="support.html">Support Center</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script><script src="js/workhub.js"></script><script src="js/navbar.js"></script><script src="js/ads.js"></script>
-<script>
-let jobs=[];const $=s=>document.querySelector(s);const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-async function load(){try{await ULMMarketplace.requireUser();const {data,error}=await SF_SUPABASE.rpc('list_workhub_jobs',{p_search:$('#search').value.trim()||null,p_sort:$('#sort').value});if(error)throw error;jobs=data||[];render()}catch(e){$('#jobs').innerHTML='<div class="empty">'+esc(e.message||'Could not load jobs.')+'</div>'}}
-function render(){const box=$('#jobs');if(!jobs.length){box.innerHTML='<div class="empty">No published jobs match your search.</div>';return}box.innerHTML=jobs.map((j,i)=>`<article class="card"><span class="tag">${esc(j.category)}</span><h3>${esc(j.title)}</h3><p class="muted">${esc(j.description)}</p><div class="price">${WH.currency(j.budget)}</div><small class="muted">${j.deadline?'Deadline: '+esc(j.deadline):'Flexible deadline'}</small><div class="actions"><button class="btn btn-primary" onclick="apply(${i})">Send proposal</button><button class="btn" onclick="saveJob('${j.id}')">♡ Save</button></div></article>`).join('')}
-async function apply(i){const j=jobs[i];const cover=prompt('Write your proposal (minimum 20 characters):','');if(!cover||cover.trim().length<20)return;const budget=Number(prompt('Your proposed budget (BDT):',j.budget)||0);if(!(budget>0))return;try{const {error}=await SF_SUPABASE.rpc('submit_workhub_job_proposal',{p_job_id:j.id,p_cover_letter:cover,p_proposed_budget:budget});if(error)throw error;WH.toast('Proposal submitted.');}catch(e){WH.toast(e.message||'Proposal failed.')}}
-async function saveJob(id){try{const {data,error}=await SF_SUPABASE.rpc('toggle_workhub_job_save',{p_job_id:id});if(error)throw error;WH.toast(data?'Job saved.':'Job removed from saved jobs.')}catch(e){WH.toast(e.message||'Could not save job.')}}
-$('#search').oninput=()=>load();$('#sort').onchange=()=>load();$('#jobForm').onsubmit=async e=>{e.preventDefault();const msg=$('#jobMsg');msg.hidden=false;msg.textContent='Publishing…';try{await ULMMarketplace.requireUser();const {error}=await SF_SUPABASE.rpc('create_workhub_job',{p_title:$('#jt').value,p_category:$('#jc').value,p_budget:Number($('#jb').value),p_description:$('#jd').value,p_deadline:$('#jdate').value||null});if(error)throw error;msg.textContent='Job published successfully.';e.target.reset();await load()}catch(err){msg.textContent=err.message||'Could not publish job.'}};
-load();
-</script><script src="/js/sw-register.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Discover freelance and remote opportunities on ULM WorkHub. Find projects, send proposals and hire skilled people.">
+  <meta name="theme-color" content="#080c14">
+  <title>Work Marketplace | ULM WorkHub</title>
+  <link rel="stylesheet" href="css/workhub.css">
+  <style>
+    :root{--jobs-accent:#7c6cff;--jobs-cyan:#35d9f2}
+    .jobs-page{padding:104px 0 54px}
+    .jobs-wrap{width:min(1160px,92%);margin:auto}
+    .jobs-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid #8b91ff2c;border-radius:26px;background:radial-gradient(ellipse at 88% 0%,#6555d52c,transparent 42%),linear-gradient(135deg,#171b31,#101a27 62%,#0d1520);box-shadow:0 24px 70px #0003}
+    .jobs-hero:after{content:"";position:absolute;width:230px;height:230px;right:-100px;bottom:-145px;border-radius:50%;background:#35d9f222;filter:blur(12px);pointer-events:none}
+    .jobs-kicker{display:inline-flex;align-items:center;gap:8px;color:#9deafa;font-size:11px;font-weight:900;letter-spacing:.18em}
+    .jobs-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#35d9f2;box-shadow:0 0 14px #35d9f2}
+    .jobs-hero h1{max-width:720px;margin:12px 0;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.045em}
+    .jobs-hero h1 span{background:linear-gradient(100deg,#a99cff,#54e4f5);background-clip:text;color:transparent}
+    .jobs-hero p{max-width:680px;color:#aebbd0;line-height:1.75;margin:0}
+    .jobs-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+    .jobs-actions .btn{min-height:44px}
+    .jobs-trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+    .jobs-trust span{font-size:11px;color:#b9c8d8;padding:7px 10px;border:1px solid #aab8d01c;border-radius:99px;background:#080e1b55}
+    .jobs-section{margin-top:26px}
+    .jobs-section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}
+    .jobs-section-head h2{font-size:22px;margin:0;letter-spacing:-.025em}
+    .jobs-section-head p{margin:4px 0 0;font-size:13px;color:#91a1b6}
+    .jobs-filter{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;padding:12px;border:1px solid #a2b6d21d;border-radius:17px;background:#101722}
+    .jobs-search{position:relative}
+    .jobs-search:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:25px;color:#8e9db0}
+    .jobs-search input{padding-left:42px!important}
+    .jobs-filter .field{min-width:0}
+    .jobs-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 2px 12px;color:#9aa9bd;font-size:12px}
+    .jobs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .job-card{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding:19px;border:1px solid #a2b6d21e;border-radius:18px;background:linear-gradient(145deg,#151e2c,#0d141e);transition:transform .18s,border-color .18s,box-shadow .18s}
+    .job-card:hover{transform:translateY(-3px);border-color:#8b83ff77;box-shadow:0 18px 42px #0003}
+    .job-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .job-category{font-size:10px;font-weight:850;letter-spacing:.04em;color:#b9b1ff;background:#7668ff18;border:1px solid #8a7cff38;padding:6px 9px;border-radius:99px}
+    .job-age{font-size:11px;color:#8090a5}
+    .job-card h3{font-size:18px;line-height:1.35;letter-spacing:-.02em;margin:0}
+    .job-description{color:#9eacc0;font-size:13px;line-height:1.7;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+    .job-details{display:flex;gap:14px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #a2b6d218;color:#aab8ca;font-size:12px}
+    .job-budget{font-size:22px;font-weight:950;letter-spacing:-.035em;color:#8de9d0}
+    .job-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+    .job-card-actions .btn{padding:9px 12px;font-size:12px}
+    .job-save{background:#151c29}
+    .jobs-empty{grid-column:1/-1;padding:34px 18px;text-align:center;border:1px dashed #425066;border-radius:17px;color:#9aa9bd;background:#0d141e}
+    .jobs-empty strong{display:block;color:#e8eef7;margin-bottom:5px}
+    .post-panel{margin-top:28px;padding:clamp(20px,4vw,32px);border:1px solid #8c9bff2b;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#6354d21d,transparent 40%),linear-gradient(145deg,#151d2b,#0e151f)}
+    .post-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}
+    .post-head h2{font-size:25px;margin:5px 0}
+    .post-head p{color:#98a8bc;font-size:13px;margin:0;line-height:1.65}
+    .post-mark{display:grid;place-items:center;flex:0 0 48px;height:48px;border:1px solid #8b83ff4d;border-radius:15px;background:#7668ff1c;font-size:22px}
+    .post-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .post-form .field textarea{min-height:130px;resize:vertical}
+    .post-form .field input,.post-form .field select,.post-form .field textarea{padding:13px}
+    .post-submit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .post-submit small{color:#8494a8;font-size:11px}
+    .jobs-notice{margin-top:14px;padding:12px 14px;border:1px solid #53637a;border-radius:12px;background:#111b28;color:#d3deeb;font-size:13px}
+    .jobs-notice[hidden]{display:none}
+    @media(max-width:680px){.jobs-page{padding-top:88px}.jobs-grid{grid-template-columns:1fr}.jobs-filter{grid-template-columns:1fr}.jobs-section-head{align-items:flex-start;flex-direction:column}.post-form{grid-template-columns:1fr}.jobs-hero{border-radius:20px}.job-card{padding:16px}}
+  </style>
+</head>
+<body>
+  <nav class="nav" data-site-nav></nav>
+  <main class="jobs-page">
+    <div class="jobs-wrap">
+      <section class="jobs-hero">
+        <span class="jobs-kicker">ULM WORKHUB · WORK MARKETPLACE</span>
+        <h1>Find meaningful work.<br><span>Build your next success.</span></h1>
+        <p>Explore opportunities from the WorkHub community, send a proposal with confidence, and keep your saved jobs and activity connected to your account.</p>
+        <div class="jobs-actions">
+          <a class="btn btn-primary" href="#open-jobs">Explore jobs <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="#post">＋ Post a job</a>
+          <a class="btn" href="dashboard.html">My activity</a>
+        </div>
+        <div class="jobs-trust"><span>✦ Supabase-powered listings</span><span>◈ Account-linked proposals</span><span>♡ Save jobs for later</span></div>
+      </section>
+
+      <section class="jobs-section" id="open-jobs">
+        <div class="jobs-section-head">
+          <div><h2>Explore opportunities</h2><p>Search by skill, project title or category.</p></div>
+        </div>
+        <div class="jobs-filter">
+          <div class="field jobs-search"><input id="search" type="search" autocomplete="off" placeholder="Search web development, lead generation, design..." aria-label="Search jobs"></div>
+          <div class="field"><select id="sort" aria-label="Sort jobs"><option value="new">Newest first</option><option value="budget_desc">Highest budget</option></select></div>
+        </div>
+        <div class="jobs-meta"><span id="jobCount" aria-live="polite">Loading opportunities…</span><span>Amounts in BDT</span></div>
+        <div id="jobs" class="jobs-grid" aria-live="polite"><div class="jobs-empty">Loading live jobs from WorkHub…</div></div>
+      </section>
+
+      <section class="post-panel" id="post">
+        <div class="post-head">
+          <div><span class="jobs-kicker">HIRE TALENT</span><h2>Have a project in mind?</h2><p>Publish a clear brief and connect with people who have the skills to get it done.</p></div>
+          <div class="post-mark" aria-hidden="true">✎</div>
+        </div>
+        <form id="jobForm" class="post-form">
+          <div class="field"><label for="jt">Job title</label><input id="jt" placeholder="e.g. Build a responsive business website" required maxlength="180"></div>
+          <div class="field"><label for="jb">Budget (BDT)</label><input id="jb" type="number" min="1" step="1" placeholder="e.g. 15000" required></div>
+          <div class="field full"><label for="jd">Project description</label><textarea id="jd" minlength="20" maxlength="5000" placeholder="Describe the work, expected outcome and skills required…" required></textarea></div>
+          <div class="field"><label for="jc">Category</label><select id="jc"><option>Web Development</option><option>Design</option><option>Marketing</option><option>Data Entry</option><option>Writing</option><option>AI & Automation</option><option>SEO</option><option>Lead Generation</option><option>Translation</option><option>Virtual Assistant</option></select></div>
+          <div class="field"><label for="jdate">Application deadline</label><input id="jdate" type="date"></div>
+          <div class="full post-submit"><button id="publishBtn" class="btn btn-primary" type="submit">Publish job <span aria-hidden="true">→</span></button><small>Your listing will be published through the WorkHub database.</small></div>
+        </form>
+        <div id="jobMsg" class="jobs-notice" role="status" hidden></div>
+      </section>
+    </div>
+  </main>
+  <div class="toast"></div>
+  <div class="quick-links"><a href="payment-center.html">💳 Payment Center</a><a href="support.html">🛟 Support Center</a><a href="games.html#code-lab">🧪 Code Lab</a></div>
+  <footer class="footer"><div>ULM WorkHub • Work, buy, sell, play and earn points</div><div class="footer-links"><a href="features.html">100+ Features</a><a href="support.html">Support Center</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/workhub.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/ads.js"></script>
+  <script src="js/marketplace.js"></script>
+  <script>
+    'use strict';
+    let jobs = [];
+    const $ = selector => document.querySelector(selector);
+    const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    const money = value => '৳' + Number(value || 0).toLocaleString('en-BD', {maximumFractionDigits:0});
+
+    async function loadJobs() {
+      const box = $('#jobs');
+      box.innerHTML = '<div class="jobs-empty">Refreshing live opportunities…</div>';
+      try {
+        if (!window.SF_SUPABASE) throw new Error('Supabase is not connected. Please try again later.');
+        await window.ULMMarketplace.requireUser();
+        const {data, error} = await window.SF_SUPABASE.rpc('list_workhub_jobs', {
+          p_search: $('#search').value.trim() || null,
+          p_sort: $('#sort').value
+        });
+        if (error) throw error;
+        jobs = Array.isArray(data) ? data : [];
+        renderJobs();
+      } catch (error) {
+        $('#jobCount').textContent = 'Jobs unavailable';
+        box.innerHTML = '<div class="jobs-empty"><strong>We couldn’t load the jobs right now.</strong>' + esc(error.message || 'Please refresh and try again.') + '</div>';
+      }
+    }
+
+    function renderJobs() {
+      const box = $('#jobs');
+      $('#jobCount').textContent = jobs.length + (jobs.length === 1 ? ' opportunity found' : ' opportunities found');
+      if (!jobs.length) {
+        box.innerHTML = '<div class="jobs-empty"><strong>No matching jobs yet</strong>Try another keyword or check back soon for new opportunities.</div>';
+        return;
+      }
+      box.innerHTML = jobs.map((job, index) => {
+        const deadline = job.deadline ? 'Deadline: ' + esc(job.deadline) : 'Flexible deadline';
+        return '<article class="job-card">' +
+          '<div class="job-card-top"><span class="job-category">' + esc(job.category || 'General') + '</span><span class="job-age">WorkHub opportunity</span></div>' +
+          '<h3>' + esc(job.title) + '</h3>' +
+          '<p class="job-description">' + esc(job.description) + '</p>' +
+          '<div class="job-details"><span class="job-budget">' + money(job.budget) + '</span><span>◷ ' + deadline + '</span></div>' +
+          '<div class="job-card-actions"><button class="btn btn-primary" type="button" data-apply="' + index + '">Send proposal ↗</button><button class="btn job-save" type="button" data-save="' + esc(job.id) + '">♡ Save job</button></div>' +
+          '</article>';
+      }).join('');
+    }
+
+    async function applyToJob(index) {
+      const job = jobs[index];
+      if (!job) return;
+      const cover = prompt('Write your proposal (minimum 20 characters):', '');
+      if (!cover || cover.trim().length < 20) return;
+      const budgetInput = prompt('Your proposed budget (BDT):', String(job.budget || ''));
+      if (budgetInput === null) return;
+      const budget = Number(budgetInput);
+      if (!Number.isFinite(budget) || budget <= 0) return WH.toast('Enter a valid proposed budget.');
+      try {
+        const {error} = await SF_SUPABASE.rpc('submit_workhub_job_proposal', {p_job_id:job.id,p_cover_letter:cover.trim(),p_proposed_budget:budget});
+        if (error) throw error;
+        WH.toast('Your proposal was submitted.');
+      } catch (error) {
+        WH.toast(error.message || 'Proposal could not be submitted.');
+      }
+    }
+
+    async function saveJob(id) {
+      try {
+        const {data,error} = await SF_SUPABASE.rpc('toggle_workhub_job_save', {p_job_id:id});
+        if (error) throw error;
+        WH.toast(data ? 'Job saved to your list.' : 'Job removed from saved jobs.');
+      } catch (error) {
+        WH.toast(error.message || 'Could not update saved jobs.');
+      }
+    }
+
+    $('#jobs').addEventListener('click', event => {
+      const applyButton = event.target.closest('[data-apply]');
+      const saveButton = event.target.closest('[data-save]');
+      if (applyButton) applyToJob(Number(applyButton.dataset.apply));
+      if (saveButton) saveJob(saveButton.dataset.save);
+    });
+
+    let searchTimer;
+    $('#search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadJobs, 280);
+    });
+    $('#sort').addEventListener('change', loadJobs);
+
+    $('#jobForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const message = $('#jobMsg');
+      const button = $('#publishBtn');
+      message.hidden = false;
+      message.textContent = 'Publishing your job…';
+      button.disabled = true;
+      button.textContent = 'Publishing…';
+      try {
+        if (!window.SF_SUPABASE) throw new Error('Supabase is not connected.');
+        await window.ULMMarketplace.requireUser();
+        const {error} = await window.SF_SUPABASE.rpc('create_workhub_job', {
+          p_title:$('#jt').value.trim(),
+          p_category:$('#jc').value,
+          p_budget:Number($('#jb').value),
+          p_description:$('#jd').value.trim(),
+          p_deadline:$('#jdate').value || null
+        });
+        if (error) throw error;
+        message.textContent = 'Your job has been published successfully.';
+        form.reset();
+        await loadJobs();
+      } catch (error) {
+        message.textContent = error.message || 'Could not publish the job. Please try again.';
+      } finally {
+        button.disabled = false;
+        button.innerHTML = 'Publish job <span aria-hidden="true">→</span>';
+      }
+    });
+
+    loadJobs();
+  </script>
+  <script src="/js/sw-register.js"></script>
+</body>
+</html>
