@@ -174,14 +174,14 @@
     };
   }
 
-  async function googleLogin(target = "/") {
+  async function googleLogin(target = "/index.html") {
     const supabase = getClient();
     if (!supabase) {
       showMessage("Supabase is not connected.", "error");
       return { ok: false };
     }
 
-    const destination = safeRedirect(target, "/index.html");
+    const destination = safeRedirect(target, "/index.html") === "/" ? "/index.html" : safeRedirect(target, "/index.html");
     const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
