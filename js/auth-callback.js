@@ -9,7 +9,8 @@
     if (!value) return fallback;
     try {
       const decoded = decodeURIComponent(value);
-      return decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : fallback;
+      if (!decoded.startsWith("/") || decoded.startsWith("//")) return fallback;
+      return decoded === "/" ? fallback : decoded;
     } catch {
       return fallback;
     }
