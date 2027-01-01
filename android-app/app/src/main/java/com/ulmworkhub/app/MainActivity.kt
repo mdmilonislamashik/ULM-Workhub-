@@ -45,6 +45,8 @@ class MainActivity : Activity() {
             handleAuthCallback(intent.data!!)
         } else if (!prefs.getString("access_token", null).isNullOrBlank()) {
             showHome()
+        } else if (prefs.getBoolean("intro_seen", false)) {
+            showLogin()
         } else {
             showCover()
         }
@@ -77,7 +79,10 @@ class MainActivity : Activity() {
         hero.addView(label("Work  •  Sell  •  Buy  •  Earn", 15, muted, false).apply { gravity = Gravity.CENTER })
         val enter = button("TAP TO ENTER WORKHUB")
         hero.addView(enter, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(38) })
-        enter.setOnClickListener { if (prefs.getString("access_token", null) != null) showHome() else showLogin() }
+        enter.setOnClickListener {
+            prefs.edit().putBoolean("intro_seen", true).apply()
+            if (!prefs.getString("access_token", null).isNullOrBlank()) showHome() else showLogin()
+        }
         hero.alpha = 0f; hero.animate().alpha(1f).setDuration(700).start()
         col.addView(label("A smarter place to work and grow", 12, muted, false).apply { gravity = Gravity.CENTER; setPadding(0,dp(22),0,0) })
     }
@@ -172,6 +177,7 @@ class MainActivity : Activity() {
             val json = JSONObject(text)
             if (code in 200..299 && json.has("access_token")) {
                 prefs.edit().putString("access_token", json.getString("access_token"))
+                    .putString("refresh_token", json.optString("refresh_token"))
                     .putString("email", email).apply()
                 true to "Signed in"
             } else {
@@ -233,18 +239,42 @@ class MainActivity : Activity() {
         val logo = ImageView(this).apply { setImageResource(R.drawable.ulm_logo) }
         top.addView(logo, LinearLayout.LayoutParams(dp(48), dp(48)))
         top.addView(label("ULM Workhub", 20, Color.WHITE, true).apply { setPadding(dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
-        val out = TextView(this).apply { text = "Logout"; setTextColor(cyan); textSize = 13f; setPadding(dp(12), dp(10), dp(12), dp(10)) }
-        top.addView(out); out.setOnClickListener { prefs.edit().clear().apply(); showLogin() }
+        val profile = TextView(this).apply {
+            text = "PROFILE  ⋮"; setTextColor(cyan); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        top.addView(profile)
+        profile.setOnClickListener {
+            val options = mutableListOf("My Profile", "Premium Profile", "Dashboard", "Support", "Logout")
+            if (prefs.getString("email", "").equals("ulmworkhub@gmail.com", true)) options.add(0, "Owner Console")
+            android.app.AlertDialog.Builder(this).setTitle(prefs.getString("email", "My account"))
+                .setItems(options.toTypedArray()) { _, which ->
+                    when (options[which]) {
+                        "Owner Console" -> openWebsite("/admin/")
+                        "My Profile" -> openWebsite("/profile.html")
+                        "Premium Profile" -> openWebsite("/premium-profile.html")
+                        "Dashboard" -> openWebsite("/dashboard")
+                        "Support" -> openWebsite("/support.html")
+                        "Logout" -> { prefs.edit().remove("access_token").remove("refresh_token").apply(); showLogin() }
+                    }
+                }.show()
+        }
         col.addView(top, LinearLayout.LayoutParams(-1, dp(58)))
         col.addView(label("Your workspace, all in one place.", 22, Color.WHITE, true).apply { setPadding(0, dp(28), 0, dp(6)) })
-        col.addView(label("Choose where you want to go next.", 13, Color.rgb(153, 174, 199), false).apply { setPadding(0, 0, 0, dp(22)) })
+        col.addView(label("Choose a WorkHub area to continue.", 13, Color.rgb(153, 174, 199), false).apply { setPadding(0, 0, 0, dp(22)) })
         val tiles = listOf(
-            "Jobs & Projects" to "/jobs.html",
+            "Home" to "/index.html",
+            "Jobs" to "/jobs.html",
+            "Earn" to "/earn-hub.html",
+            "Projects" to "/projects.html",
             "Marketplace" to "/marketplace.html",
-            "Wallet & Payments" to "/wallet.html",
-            "Earn Hub" to "/earn.html",
-            "Game Center" to "/games.html",
-            "Dashboard" to "/dashboard"
+            "Games" to "/games.html",
+            "Wallet" to "/wallet.html",
+            "Payment Center" to "/payment-center.html",
+            "Dashboard" to "/dashboard",
+            "Features" to "/features.html",
+            "Support" to "/support.html",
+            "Code Lab" to "/games.html#code-lab"
         )
         tiles.forEach { (title, path) ->
             val tile = TextView(this).apply {
@@ -254,7 +284,7 @@ class MainActivity : Activity() {
             col.addView(tile, LinearLayout.LayoutParams(-1, dp(64)).apply { bottomMargin = dp(12) })
             tile.setOnClickListener { openWebsite(path) }
         }
-        col.addView(label("ULM Workhub • Version 10.0.0", 11, Color.rgb(112, 135, 163), false).apply {
+        col.addView(label("ULM Workhub • Version 11.0.0", 11, Color.rgb(112, 135, 163), false).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(22), 0, 0)
         })
     }
