@@ -33,7 +33,16 @@
     if (filters.search) q = q.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
     const { data, error } = await q.order('created_at', { ascending: false });
     if (error) throw error;
-    return data || [];
+    const rows = data || [];
+    if (rows.length) {
+      const ids = [...new Set(rows.map(row => row.seller_id).filter(Boolean))];
+      const { data: verifiedIds, error: verifyError } = await sb.rpc('get_verified_seller_ids', { p_seller_ids: ids });
+      if (!verifyError) {
+        const verified = new Set(verifiedIds || []);
+        rows.forEach(row => { row.seller_verified = verified.has(row.seller_id); });
+      }
+    }
+    return rows;
   }
 
   async function loadOrders(role) {
