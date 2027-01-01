@@ -121,3 +121,30 @@ grant execute on function public.create_workhub_job(text,text,numeric,text,date)
 grant execute on function public.submit_workhub_job_proposal(uuid,text,numeric) to authenticated;
 grant execute on function public.toggle_workhub_job_save(uuid) to authenticated;
 grant execute on function public.list_my_saved_workhub_jobs() to authenticated;
+
+-- Exclude expired jobs from the public opportunity feed.
+create or replace function public.list_workhub_jobs(p_search text default null, p_sort text default 'new')
+returns setof public.workhub_jobs
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select j.*
+  from public.workhub_jobs j
+  where j.status='published'
+    and (j.deadline is null or j.deadline >= current_date)
+    and (
+      nullif(btrim(p_search),'') is null
+      or j.title ilike '%' || btrim(p_search) || '%'
+      or j.category ilike '%' || btrim(p_search) || '%'
+      or j.description ilike '%' || btrim(p_search) || '%'
+    )
+  order by
+    case when p_sort='budget_desc' then j.budget end desc nulls last,
+    case when p_sort='new' then j.created_at end desc nulls last,
+    j.created_at desc;
+$$;
+
+revoke all on function public.list_workhub_jobs(text,text) from public, anon;
+grant execute on function public.list_workhub_jobs(text,text) to authenticated;
