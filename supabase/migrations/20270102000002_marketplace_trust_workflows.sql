@@ -24,6 +24,7 @@ create table if not exists public.marketplace_disputes (
   opened_by uuid not null references public.profiles(id),
   reason text not null check (reason in ('not_received','not_as_described','late_delivery','payment_issue','communication','other')),
   description text not null check (char_length(description) between 20 and 4000),
+  previous_order_status text not null check (previous_order_status in ('paid','in_progress','delivered','completed')),
   status text not null default 'open' check (status in ('open','under_review','resolved_buyer','resolved_seller','closed')),
   resolution_note text,
   resolved_by uuid references public.profiles(id),
@@ -44,6 +45,7 @@ create policy marketplace_disputes_read_participants_or_admin on public.marketpl
 revoke all on public.seller_verification_requests from anon, authenticated;
 revoke all on public.marketplace_disputes from anon, authenticated;
 grant select on public.seller_verification_requests, public.marketplace_disputes to authenticated;
+grant select, insert on public.order_messages to authenticated;
 
 create or replace function public.request_seller_verification(
   p_business_name text, p_verification_type text, p_evidence_url text default null, p_note text default null
@@ -75,7 +77,7 @@ begin
   if v_order.status='completed' and v_order.updated_at < now()-interval '7 days' then raise exception 'The dispute window for this completed order has expired'; end if;
   if p_reason not in ('not_received','not_as_described','late_delivery','payment_issue','communication','other') then raise exception 'Invalid dispute reason'; end if;
   if length(trim(coalesce(p_description,''))) not between 20 and 4000 then raise exception 'Please describe the issue in 20–4000 characters'; end if;
-  insert into public.marketplace_disputes(order_id,opened_by,reason,description) values(p_order_id,v_user,p_reason,trim(p_description)) returning * into v_row;
+  insert into public.marketplace_disputes(order_id,opened_by,reason,description,previous_order_status) values(p_order_id,v_user,p_reason,trim(p_description),v_order.status) returning * into v_row;
   update public.orders set status='disputed',updated_at=now() where id=p_order_id and status<>'disputed';
   insert into public.notifications(user_id,title,message,type) values
     (case when v_user=v_order.buyer_id then v_order.seller_id else v_order.buyer_id end,'Order dispute opened','A dispute was opened for an order. Please review the order and contact support.','order');
@@ -127,8 +129,10 @@ begin
   set status=p_resolution,resolution_note=trim(p_note),resolved_by=auth.uid(),updated_at=now()
   where id=p_dispute_id and status in ('open','under_review') returning * into v_row;
   if not found then raise exception 'Open dispute not found'; end if;
-  update public.orders set status=case when p_resolution='resolved_buyer' then 'refunded' when p_resolution='resolved_seller' then 'completed' else status end,updated_at=now()
-  where id=v_row.order_id and status='disputed';
+  -- Do not mark a refund or release seller funds automatically. Restore the previous workflow only for seller-favouring/closed outcomes; buyer-favouring outcomes remain disputed until a separately verified refund is processed.
+  if p_resolution in ('resolved_seller','closed') then
+    update public.orders set status=v_row.previous_order_status,updated_at=now() where id=v_row.order_id and status='disputed';
+  end if;
   return v_row;
 end $$;
 
