@@ -96,7 +96,7 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
   const enter = () => {
     if (redirected) return;
     redirected = true;
-    try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
+    try { localStorage.setItem("ulmWelcomeSeen", "1"); sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
     const loader = document.createElement("div");
     loader.id = "welcomeTransitionLoader";
     loader.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);color:#f4f9ff;font-family:system-ui,sans-serif";
@@ -107,7 +107,7 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
 
   // If this tab already showed the intro, never show it a second time.
   try {
-    if (sessionStorage.getItem("ulmWelcomeSeen") === "1") {
+    if (localStorage.getItem("ulmWelcomeSeen") === "1" || sessionStorage.getItem("ulmWelcomeSeen") === "1") {
       enter();
       return;
     }

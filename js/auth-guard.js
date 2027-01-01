@@ -58,6 +58,9 @@
   }
 
   async function protect() {
+    // navbar.js owns the single global auth gate on normal WorkHub pages.
+    // Avoid a second independent getUser/redirect race on the same document.
+    if (window.__ULM_AUTH_GATE__) return;
     const p = normalizedPath();
     if (PUBLIC.has(p)) return;
 

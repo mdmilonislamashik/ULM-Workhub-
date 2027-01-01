@@ -26,7 +26,7 @@
     .jobs-section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}
     .jobs-section-head h2{font-size:22px;margin:0;letter-spacing:-.025em}
     .jobs-section-head p{margin:4px 0 0;font-size:13px;color:#91a1b6}
-    .jobs-filter{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;padding:12px;border:1px solid #a2b6d21d;border-radius:17px;background:#101722}
+    .jobs-filter{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(120px,.8fr));gap:10px;padding:12px;border:1px solid #a2b6d21d;border-radius:17px;background:#101722}
     .jobs-search{position:relative}
     .jobs-search:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:25px;color:#8e9db0}
     .jobs-search input{padding-left:42px!important}
@@ -58,8 +58,8 @@
     .post-submit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     .post-submit small{color:#8494a8;font-size:11px}
     .jobs-notice{margin-top:14px;padding:12px 14px;border:1px solid #53637a;border-radius:12px;background:#111b28;color:#d3deeb;font-size:13px}
-    .jobs-notice[hidden]{display:none}
-    @media(max-width:680px){.jobs-page{padding-top:88px}.jobs-grid{grid-template-columns:1fr}.jobs-filter{grid-template-columns:1fr}.jobs-section-head{align-items:flex-start;flex-direction:column}.post-form{grid-template-columns:1fr}.jobs-hero{border-radius:20px}.job-card{padding:16px}}
+    .jobs-notice[hidden]{display:none}.proposal-dialog{width:min(620px,calc(100vw - 24px));max-width:none;border:1px solid #46546d;border-radius:22px;background:#101a28;color:#eef4ff;padding:clamp(18px,4vw,30px);box-shadow:0 25px 90px #000b}.proposal-dialog::backdrop{background:#020713c9;backdrop-filter:blur(5px)}.proposal-dialog form{display:grid;gap:14px}.proposal-dialog textarea{width:100%;min-height:150px;resize:vertical}.proposal-dialog input{width:100%}.proposal-dialog .field{display:grid;gap:7px;color:#aab8ca;font-size:13px}.proposal-dialog .field input,.proposal-dialog .field textarea{box-sizing:border-box;padding:13px;border:1px solid #34455b;border-radius:11px;background:#091321;color:#fff}
+    @media(max-width:980px){.jobs-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-search{grid-column:1/-1}}@media(max-width:680px){.jobs-page{padding-top:88px}.jobs-grid{grid-template-columns:1fr}.jobs-filter{grid-template-columns:1fr}.jobs-search{grid-column:auto}.jobs-section-head{align-items:flex-start;flex-direction:column}.post-form{grid-template-columns:1fr}.jobs-hero{border-radius:20px}.job-card{padding:16px}}
   </style>
 </head>
 <body>
@@ -84,10 +84,15 @@
         </div>
         <div class="jobs-filter">
           <div class="field jobs-search"><input id="search" type="search" autocomplete="off" placeholder="Search web development, lead generation, design..." aria-label="Search jobs"></div>
-          <div class="field"><select id="sort" aria-label="Sort jobs"><option value="new">Newest first</option><option value="budget_desc">Highest budget</option></select></div>
+          <div class="field"><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option><option>Web Development</option><option>Design</option><option>Marketing</option><option>Data Entry</option><option>Writing</option><option>AI & Automation</option><option>SEO</option><option>Lead Generation</option><option>Translation</option><option>Virtual Assistant</option></select></div>
+          <div class="field"><input id="minBudget" type="number" min="0" step="1" placeholder="Min budget" aria-label="Minimum budget"></div>
+          <div class="field"><input id="maxBudget" type="number" min="0" step="1" placeholder="Max budget" aria-label="Maximum budget"></div>
+          <div class="field"><select id="deadlineFilter" aria-label="Filter by deadline"><option value="all">Any deadline</option><option value="open">Open deadlines</option><option value="week">Closing in 7 days</option><option value="none">No deadline</option></select></div>
+          <div class="field"><select id="sort" aria-label="Sort jobs"><option value="new">Newest first</option><option value="budget_desc">Highest budget</option><option value="deadline_asc">Soonest deadline</option></select></div>
         </div>
         <div class="jobs-meta"><span id="jobCount" aria-live="polite">Loading opportunities…</span><span>Amounts in BDT</span></div>
         <div id="jobs" class="jobs-grid" aria-live="polite"><div class="jobs-empty">Loading live jobs from WorkHub…</div></div>
+        <section id="savedJobsPanel" class="post-panel" hidden><div class="post-head"><div><span class="jobs-kicker">YOUR SHORTLIST</span><h2>Saved jobs</h2><p>Jobs you have bookmarked for later.</p></div></div><div id="savedJobs" class="jobs-grid"></div></section>
       </section>
 
       <section class="post-panel" id="post">
@@ -105,6 +110,15 @@
         </form>
         <div id="jobMsg" class="jobs-notice" role="status" hidden></div>
       </section>
+      <dialog id="proposalDialog" class="proposal-dialog" aria-labelledby="proposalTitle">
+        <form id="proposalForm" method="dialog">
+          <div class="post-head"><div><span class="jobs-kicker">APPLY FOR THIS ROLE</span><h2 id="proposalTitle">Send your proposal</h2><p id="proposalJobTitle"></p></div><button type="button" id="closeProposal" class="btn" aria-label="Close proposal form">✕</button></div>
+          <label class="field"><span>Your proposal (minimum 20 characters)</span><textarea id="proposalCover" minlength="20" maxlength="5000" required placeholder="Explain your relevant experience, approach and expected delivery…"></textarea></label>
+          <label class="field"><span>Your proposed budget (BDT)</span><input id="proposalBudget" type="number" min="1" step="0.01" required></label>
+          <div class="post-submit"><button id="proposalSubmit" class="btn btn-primary" type="submit">Submit proposal</button><small>Your proposal is sent securely through WorkHub.</small></div>
+          <div id="proposalMsg" class="jobs-notice" role="status" hidden></div>
+        </form>
+      </dialog>
     </div>
   </main>
   <div class="toast"></div>
@@ -122,121 +136,154 @@
   <script>
     'use strict';
     let jobs = [];
+    const savedJobIds = new Set();
+    let selectedJob = null;
     const $ = selector => document.querySelector(selector);
     const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
     const money = value => '৳' + Number(value || 0).toLocaleString('en-BD', {maximumFractionDigits:0});
+    const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
 
-    async function loadJobs() {
-      const box = $('#jobs');
-      box.innerHTML = '<div class="jobs-empty">Refreshing live opportunities…</div>';
-      try {
-        if (!window.SF_SUPABASE) throw new Error('Supabase is not connected. Please try again later.');
-        await window.ULMMarketplace.requireUser();
-        const {data, error} = await window.SF_SUPABASE.rpc('list_workhub_jobs', {
-          p_search: $('#search').value.trim() || null,
-          p_sort: $('#sort').value
-        });
-        if (error) throw error;
-        jobs = Array.isArray(data) ? data : [];
-        renderJobs();
-      } catch (error) {
-        $('#jobCount').textContent = 'Jobs unavailable';
-        box.innerHTML = '<div class="jobs-empty"><strong>We couldn’t load the jobs right now.</strong>' + esc(error.message || 'Please refresh and try again.') + '</div>';
-      }
+    function visibleJobs() {
+      const category=$('#categoryFilter').value;
+      const min=$('#minBudget').value===''?null:Number($('#minBudget').value);
+      const max=$('#maxBudget').value===''?null:Number($('#maxBudget').value);
+      const deadlineMode=$('#deadlineFilter').value;
+      const now=today();
+      return jobs.filter(job=>{
+        if(category && job.category!==category) return false;
+        const budget=Number(job.budget||0);
+        if(min!==null && budget<min) return false;
+        if(max!==null && budget>max) return false;
+        const due=job.deadline?new Date(job.deadline+'T23:59:59'):null;
+        if(deadlineMode==='none' && due) return false;
+        if(deadlineMode==='open' && due && due<now) return false;
+        if(deadlineMode==='week' && (!due || due<now || due>new Date(now.getTime()+7*86400000))) return false;
+        return true;
+      }).sort((a,b)=>{
+        if($('#sort').value==='budget_desc') return Number(b.budget||0)-Number(a.budget||0);
+        if($('#sort').value==='deadline_asc') return (a.deadline||'9999-12-31').localeCompare(b.deadline||'9999-12-31');
+        return new Date(b.created_at||0)-new Date(a.created_at||0);
+      });
+    }
+
+    function jobCard(job, savedList=false) {
+      const deadline=job.deadline?'Deadline: '+esc(job.deadline):'Flexible deadline';
+      const saved=savedJobIds.has(job.id);
+      return '<article class="job-card"><div class="job-card-top"><span class="job-category">'+esc(job.category||'General')+'</span><span class="job-age">'+(job.created_at?'Posted '+esc(new Date(job.created_at).toLocaleDateString()):'WorkHub opportunity')+'</span></div><h3>'+esc(job.title)+'</h3><p class="job-description">'+esc(job.description)+'</p><div class="job-details"><span class="job-budget">'+money(job.budget)+'</span><span>◷ '+deadline+'</span></div><div class="job-card-actions">'+(savedList?'':'<button class="btn btn-primary" type="button" data-apply="'+esc(job.id)+'">Send proposal ↗</button>')+'<button class="btn job-save" type="button" data-save="'+esc(job.id)+'" aria-pressed="'+saved+'">'+(saved?'♥ Saved':'♡ Save job')+'</button></div></article>';
     }
 
     function renderJobs() {
-      const box = $('#jobs');
-      $('#jobCount').textContent = jobs.length + (jobs.length === 1 ? ' opportunity found' : ' opportunities found');
-      if (!jobs.length) {
-        box.innerHTML = '<div class="jobs-empty"><strong>No matching jobs yet</strong>Try another keyword or check back soon for new opportunities.</div>';
-        return;
-      }
-      box.innerHTML = jobs.map((job, index) => {
-        const deadline = job.deadline ? 'Deadline: ' + esc(job.deadline) : 'Flexible deadline';
-        return '<article class="job-card">' +
-          '<div class="job-card-top"><span class="job-category">' + esc(job.category || 'General') + '</span><span class="job-age">WorkHub opportunity</span></div>' +
-          '<h3>' + esc(job.title) + '</h3>' +
-          '<p class="job-description">' + esc(job.description) + '</p>' +
-          '<div class="job-details"><span class="job-budget">' + money(job.budget) + '</span><span>◷ ' + deadline + '</span></div>' +
-          '<div class="job-card-actions"><button class="btn btn-primary" type="button" data-apply="' + index + '">Send proposal ↗</button><button class="btn job-save" type="button" data-save="' + esc(job.id) + '">♡ Save job</button></div>' +
-          '</article>';
-      }).join('');
+      const visible=visibleJobs();
+      $('#jobCount').textContent=visible.length+' of '+jobs.length+' opportunities';
+      $('#jobs').innerHTML=visible.length?visible.map(job=>jobCard(job)).join(''):'<div class="jobs-empty"><strong>No matching jobs</strong>Adjust your search or filters to see more opportunities.</div>';
     }
 
-    async function applyToJob(index) {
-      const job = jobs[index];
-      if (!job) return;
-      const cover = prompt('Write your proposal (minimum 20 characters):', '');
-      if (!cover || cover.trim().length < 20) return;
-      const budgetInput = prompt('Your proposed budget (BDT):', String(job.budget || ''));
-      if (budgetInput === null) return;
-      const budget = Number(budgetInput);
-      if (!Number.isFinite(budget) || budget <= 0) return WH.toast('Enter a valid proposed budget.');
+    async function loadSavedJobs() {
+      const panel=$('#savedJobsPanel'), box=$('#savedJobs');
       try {
-        const {error} = await SF_SUPABASE.rpc('submit_workhub_job_proposal', {p_job_id:job.id,p_cover_letter:cover.trim(),p_proposed_budget:budget});
-        if (error) throw error;
-        WH.toast('Your proposal was submitted.');
-      } catch (error) {
-        WH.toast(error.message || 'Proposal could not be submitted.');
+        const {data,error}=await SF_SUPABASE.rpc('list_my_saved_workhub_jobs');
+        if(error) throw error;
+        const saved=Array.isArray(data)?data:[];
+        savedJobIds.clear(); saved.forEach(job=>savedJobIds.add(job.id));
+        panel.hidden=false;
+        box.innerHTML=saved.length?saved.map(job=>jobCard(job,true)).join(''):'<div class="jobs-empty">You have not saved any jobs yet.</div>';
+        renderJobs();
+      } catch(error) {
+        panel.hidden=false;
+        box.innerHTML='<div class="jobs-empty">Saved jobs are not available yet. '+esc(error.message||'Please try again later.')+'</div>';
       }
+    }
+
+    async function loadJobs() {
+      const box=$('#jobs');
+      box.innerHTML='<div class="jobs-empty">Refreshing live opportunities…</div>';
+      try {
+        if(!window.SF_SUPABASE) throw new Error('Supabase is not connected. Please try again later.');
+        await window.ULMMarketplace.requireUser();
+        const {data,error}=await window.SF_SUPABASE.rpc('list_workhub_jobs',{p_search:$('#search').value.trim()||null,p_sort:'new'});
+        if(error) throw error;
+        jobs=Array.isArray(data)?data:[];
+        renderJobs();
+        await loadSavedJobs();
+      } catch(error) {
+        $('#jobCount').textContent='Jobs unavailable';
+        box.innerHTML='<div class="jobs-empty"><strong>We couldn’t load the jobs right now.</strong>'+esc(error.message||'Please refresh and try again.')+'</div>';
+      }
+    }
+
+    function openProposal(jobId) {
+      selectedJob=jobs.find(job=>job.id===jobId);
+      if(!selectedJob) return;
+      $('#proposalJobTitle').textContent=selectedJob.title;
+      $('#proposalBudget').value=Number(selectedJob.budget||0)||'';
+      $('#proposalCover').value='';
+      $('#proposalMsg').hidden=true;
+      $('#proposalDialog').showModal();
     }
 
     async function saveJob(id) {
+      const button=document.querySelector('[data-save="'+CSS.escape(id)+'"]');
+      if(button) button.disabled=true;
       try {
-        const {data,error} = await SF_SUPABASE.rpc('toggle_workhub_job_save', {p_job_id:id});
-        if (error) throw error;
-        WH.toast(data ? 'Job saved to your list.' : 'Job removed from saved jobs.');
-      } catch (error) {
-        WH.toast(error.message || 'Could not update saved jobs.');
+        const {data,error}=await SF_SUPABASE.rpc('toggle_workhub_job_save',{p_job_id:id});
+        if(error) throw error;
+        if(data) savedJobIds.add(id); else savedJobIds.delete(id);
+        WH.toast(data?'Job saved to your list.':'Job removed from saved jobs.');
+        await loadSavedJobs();
+      } catch(error) {
+        WH.toast(error.message||'Could not update saved jobs.');
+      } finally {
+        if(button) button.disabled=false;
       }
     }
 
-    $('#jobs').addEventListener('click', event => {
-      const applyButton = event.target.closest('[data-apply]');
-      const saveButton = event.target.closest('[data-save]');
-      if (applyButton) applyToJob(Number(applyButton.dataset.apply));
-      if (saveButton) saveJob(saveButton.dataset.save);
+    $('#jobs').addEventListener('click',event=>{
+      const apply=event.target.closest('[data-apply]');
+      const save=event.target.closest('[data-save]');
+      if(apply) openProposal(apply.dataset.apply);
+      if(save) saveJob(save.dataset.save);
+    });
+    $('#savedJobs').addEventListener('click',event=>{
+      const save=event.target.closest('[data-save]');
+      if(save) saveJob(save.dataset.save);
+    });
+
+    $('#closeProposal').addEventListener('click',()=>$('#proposalDialog').close());
+    $('#proposalForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!selectedJob) return;
+      const cover=$('#proposalCover').value.trim(), budget=Number($('#proposalBudget').value), button=$('#proposalSubmit'), msg=$('#proposalMsg');
+      if(cover.length<20||cover.length>5000) { msg.hidden=false; msg.textContent='Your proposal must be between 20 and 5,000 characters.'; return; }
+      if(!Number.isFinite(budget)||budget<=0) { msg.hidden=false; msg.textContent='Enter a valid proposed budget.'; return; }
+      button.disabled=true; button.textContent='Submitting…';
+      try {
+        const {error}=await SF_SUPABASE.rpc('submit_workhub_job_proposal',{p_job_id:selectedJob.id,p_cover_letter:cover,p_proposed_budget:budget});
+        if(error) throw error;
+        $('#proposalDialog').close(); WH.toast('Your proposal was submitted.');
+      } catch(error) {
+        msg.hidden=false; msg.textContent=error.message||'Proposal could not be submitted.';
+      } finally { button.disabled=false; button.textContent='Submit proposal'; }
     });
 
     let searchTimer;
-    $('#search').addEventListener('input', () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(loadJobs, 280);
-    });
-    $('#sort').addEventListener('change', loadJobs);
-
-    $('#jobForm').addEventListener('submit', async event => {
+    $('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadJobs,280);});
+    ['categoryFilter','minBudget','maxBudget','deadlineFilter','sort'].forEach(id=>$('#'+id).addEventListener('input',renderJobs));
+    $('#jobForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const form = event.currentTarget;
-      const message = $('#jobMsg');
-      const button = $('#publishBtn');
-      message.hidden = false;
-      message.textContent = 'Publishing your job…';
-      button.disabled = true;
-      button.textContent = 'Publishing…';
+      const form=event.currentTarget, message=$('#jobMsg'), button=$('#publishBtn');
+      if(!form.reportValidity()) return;
+      const deadline=$('#jdate').value;
+      if(deadline && deadline<new Date().toISOString().slice(0,10)) { message.hidden=false; message.textContent='Please choose today or a future deadline.'; return; }
+      message.hidden=false; message.textContent='Publishing your job…'; button.disabled=true; button.textContent='Publishing…';
       try {
-        if (!window.SF_SUPABASE) throw new Error('Supabase is not connected.');
+        if(!window.SF_SUPABASE) throw new Error('Supabase is not connected.');
         await window.ULMMarketplace.requireUser();
-        const {error} = await window.SF_SUPABASE.rpc('create_workhub_job', {
-          p_title:$('#jt').value.trim(),
-          p_category:$('#jc').value,
-          p_budget:Number($('#jb').value),
-          p_description:$('#jd').value.trim(),
-          p_deadline:$('#jdate').value || null
-        });
-        if (error) throw error;
-        message.textContent = 'Your job has been published successfully.';
-        form.reset();
-        await loadJobs();
-      } catch (error) {
-        message.textContent = error.message || 'Could not publish the job. Please try again.';
-      } finally {
-        button.disabled = false;
-        button.innerHTML = 'Publish job <span aria-hidden="true">→</span>';
-      }
+        const {error}=await window.SF_SUPABASE.rpc('create_workhub_job',{p_title:$('#jt').value.trim(),p_category:$('#jc').value,p_budget:Number($('#jb').value),p_description:$('#jd').value.trim(),p_deadline:deadline||null});
+        if(error) throw error;
+        message.textContent='Your job has been published successfully.'; form.reset(); await loadJobs();
+      } catch(error) { message.textContent=error.message||'Could not publish the job. Please try again.'; }
+      finally { button.disabled=false; button.innerHTML='Publish job <span aria-hidden="true">→</span>'; }
     });
-
     loadJobs();
   </script>
   <script src="/js/sw-register.js"></script>
