@@ -38,9 +38,17 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        // Show the welcome cover only for a fresh signed-out session.
-        // Returning users go straight to the workspace, preventing a second cover
-        // from appearing after authentication or when the app is reopened.
+        // Version 12 starts a clean first-install flow once after installation/update:
+        // animated cover -> login -> home. Later launches keep the signed-in session.
+        if (prefs.getString("intro_flow_version", "") != "12.0.0") {
+            prefs.edit()
+                .remove("intro_seen")
+                .remove("access_token")
+                .remove("refresh_token")
+                .remove("email")
+                .putString("intro_flow_version", "12.0.0")
+                .apply()
+        }
         if (intent?.data != null) {
             handleAuthCallback(intent.data!!)
         } else if (!prefs.getString("access_token", null).isNullOrBlank()) {
