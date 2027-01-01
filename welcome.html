@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" class="ulm-auth-check">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:dark;--cyan:#35e2df;--blue:#578bff;--ink:#061329;--white:#f4f9ff}
 *{box-sizing:border-box}
+html.ulm-auth-check body{visibility:hidden}
 html,body{margin:0;min-height:100%;font-family:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
 body{min-height:100svh;display:grid;place-items:center;overflow:hidden;color:var(--white);background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);padding:22px}
 .aurora{position:fixed;inset:-25%;pointer-events:none;background:radial-gradient(circle at 20% 30%,#00d8d233,transparent 28%),radial-gradient(circle at 80% 65%,#655bff35,transparent 30%);filter:blur(35px);animation:drift 10s ease-in-out infinite alternate}
@@ -68,21 +69,50 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
 <div class="footer">WORK • CREATE • BUY • SELL • EARN</div>
 <a class="skip" href="/login.html">লগইন পেজে যান →</a>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/supabase-client.js"></script>
 <script>
-(() => {
-  const target = "/login.html";
+(async () => {
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const client = window.SF_SUPABASE;
+  // An existing authenticated session always bypasses the intro and login.
+  if (client) {
+    for (let attempt = 0; attempt < 24; attempt++) {
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (!error && data?.session?.user) {
+          try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
+          window.location.replace("/index.html");
+          return;
+        }
+      } catch (error) {
+        console.warn("ULM WorkHub welcome session check:", error);
+      }
+      await sleep(250);
+    }
+  }
+
+  document.documentElement.classList.remove("ulm-auth-check");
   let redirected = false;
   const enter = () => {
     if (redirected) return;
     redirected = true;
-    // Mark the intro as seen for this browser tab.
     try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
-    window.location.replace(target);
+    window.location.replace("/login.html");
   };
-  // A short branded loading moment, then automatically open the login page.
+
+  // If this tab already showed the intro, never show it a second time.
+  try {
+    if (sessionStorage.getItem("ulmWelcomeSeen") === "1") {
+      enter();
+      return;
+    }
+  } catch (e) {}
+
   window.setTimeout(enter, 4300);
-  // If the visitor taps the page, allow immediate entry.
-  document.querySelector(".card").addEventListener("click", (event) => {
+  document.querySelector(".card")?.addEventListener("click", event => {
     if (event.target.closest("a")) return;
     enter();
   }, { once: true });
