@@ -48,7 +48,7 @@ function installPageLoader(){
 }
 
 const primary=[
-["Home","/index.html","⌂"],["Jobs","/jobs.html","💼"],["Earn","/earn-hub.html","💰"],
+["Home","/index.html","⌂"],["Opportunity Center","/opportunity-center.html","🌐"],["Jobs","/jobs.html","💼"],["Earn","/earn-hub.html","💰"],
 ["Projects","/projects.html","📁"],["Marketplace","/marketplace.html","🛒"],["Games","/games.html","🎮"],
 ["Wallet","/wallet.html","💳"],["Payment Center","/payment-center.html","▣"],["Dashboard","/dashboard.html","◉"],
 ["Features","/features.html","✦"],["Support","/support.html","🛟"],["Code Lab","/games.html#code-lab","⌘"]
