@@ -1,7 +1,7 @@
 (async function () {
   "use strict";
 
-  const fallback = "/dashboard";
+  const fallback = "/";
   const url = new URL(window.location.href);
   const params = url.searchParams;
 
