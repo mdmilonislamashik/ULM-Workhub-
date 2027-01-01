@@ -26,7 +26,7 @@
     el.className = `auth-message ${type}`;
   }
 
-  function safeRedirect(value, fallback = "/") {
+  function safeRedirect(value, fallback = "/index.html") {
     if (!value) return fallback;
     try {
       const decoded = decodeURIComponent(value);
@@ -115,7 +115,7 @@
     }
 
     const callback =
-      `${appOrigin()}/auth-callback?redirect=${encodeURIComponent("/")}`;
+      `${appOrigin()}/auth-callback?redirect=${encodeURIComponent("/index.html")}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -181,7 +181,7 @@
       return { ok: false };
     }
 
-    const destination = safeRedirect(target, "/");
+    const destination = safeRedirect(target, "/index.html");
     const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
@@ -308,7 +308,7 @@
       if (result.ok) {
         const redirect = safeRedirect(
           new URLSearchParams(location.search).get("redirect"),
-          "/"
+          "/index.html"
         );
         setTimeout(() => location.replace(redirect), 350);
       }
@@ -333,7 +333,7 @@
       showMessage(result.message, result.ok ? "success" : "error");
 
       if (result.ok && result.authenticated) {
-        setTimeout(() => location.replace("/"), 500);
+        setTimeout(() => location.replace("/index.html"), 500);
       }
     });
 
@@ -367,12 +367,12 @@
     const googleRegisterBtn = document.getElementById("googleRegisterBtn");
 
     googleLoginBtn?.addEventListener("click", () => {
-      const target = new URLSearchParams(location.search).get("redirect") || "/";
+      const target = new URLSearchParams(location.search).get("redirect") || "/index.html";
       googleLogin(target);
     });
 
     googleRegisterBtn?.addEventListener("click", () => {
-      googleLogin("/");
+      googleLogin("/index.html");
     });
   });
 })();
