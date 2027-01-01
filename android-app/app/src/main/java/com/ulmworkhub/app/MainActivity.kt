@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        // Version 12 starts a clean first-install flow once after installation/update:
+        // Version 12 starts a clean first-install flow once after installation/update; launcher uses this same cover logo:
         // animated cover -> login -> home. Later launches keep the signed-in session.
         if (prefs.getString("intro_flow_version", "") != "12.0.0") {
             prefs.edit()
