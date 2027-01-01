@@ -38,8 +38,16 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        showCover()
-        intent?.data?.let { handleAuthCallback(it) }
+        // Show the welcome cover only for a fresh signed-out session.
+        // Returning users go straight to the workspace, preventing a second cover
+        // from appearing after authentication or when the app is reopened.
+        if (intent?.data != null) {
+            handleAuthCallback(intent.data!!)
+        } else if (!prefs.getString("access_token", null).isNullOrBlank()) {
+            showHome()
+        } else {
+            showCover()
+        }
     }
 
     private fun base(): LinearLayout {
