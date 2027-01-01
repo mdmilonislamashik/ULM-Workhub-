@@ -46,7 +46,7 @@
     } catch(e) {}
     const client=window.SF_SUPABASE;
     if(client){
-      for(let attempt=0;attempt<24;attempt++){
+      for(let attempt=0;attempt<5;attempt++){
         try{
           const {data,error}=await client.auth.getSession();
           if(!error && data && data.session && data.session.user){
@@ -54,7 +54,7 @@
             return;
           }
         }catch(error){ console.warn("ULM WorkHub session check:",error); }
-        await new Promise(resolve=>setTimeout(resolve,250));
+        await new Promise(resolve=>setTimeout(resolve,200));
       }
     }
     window.location.replace("/welcome.html");
