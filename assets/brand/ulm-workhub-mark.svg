@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title"><title id="title">ULM WorkHub logo</title><defs><linearGradient id="a" x1="12" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#8CF5FF"/><stop offset=".48" stop-color="#397CEB"/><stop offset="1" stop-color="#6247D8"/></linearGradient><linearGradient id="b" x1="26" y1="20" x2="98" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#C8F7FF"/></linearGradient></defs><rect x="5" y="5" width="118" height="118" rx="31" fill="#0C1830" stroke="#83E9FF" stroke-opacity=".55" stroke-width="2"/><rect x="12" y="12" width="104" height="104" rx="26" fill="url(#a)"/><path d="M31 35v37c0 15 8 24 22 24 9 0 16-4 21-11 4 7 11 11 21 11 14 0 22-9 22-24V35H98v36c0 7-3 11-9 11s-9-4-9-11V35H66v36c0 7-3 11-9 11s-9-4-9-11V35H31Z" fill="url(#b)" transform="translate(-4 0) scale(1.08 1)"/><path d="M26 105h76" stroke="#D7FCFF" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">ULM WorkHub 3D globe logo</title>
+<desc id="desc">A glowing blue globe with a metallic ULM monogram and a luminous orbit ring.</desc>
+<defs>
+ <linearGradient id="ulm-orb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ffcff"/><stop offset=".48" stop-color="#27bfe9"/><stop offset="1" stop-color="#4c6cff"/></linearGradient>
+ <linearGradient id="ulm-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b7d7f5"/><stop offset="1" stop-color="#6e9bc9"/></linearGradient>
+ <filter id="ulm-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="80" cy="76" r="55" fill="#0c2e5a" stroke="url(#ulm-orb)" stroke-width="2.5"/>
+<path d="M34 72c15-22 40-34 67-29 12 2 23 8 31 17M30 89c20 24 52 34 81 21 8-3 14-8 20-14" fill="none" stroke="#53e9ff" stroke-opacity=".65" stroke-width="2"/>
+<path d="M80 21c-17 14-25 34-25 55s8 42 25 62M80 21c17 14 25 34 25 55s-8 42-25 62" fill="none" stroke="#5baaff" stroke-opacity=".35" stroke-width="1.5"/>
+<ellipse cx="80" cy="79" rx="72" ry="27" fill="none" stroke="url(#ulm-orb)" stroke-width="5" transform="rotate(-18 80 79)" filter="url(#ulm-glow)"/>
+<path d="M40 95V52h13v31c0 8 4 12 11 12s11-4 11-12V52h13v43c0 15-10 23-24 23S40 110 40 95Z" fill="url(#ulm-metal)" stroke="#e8fbff" stroke-width="1"/>
+<path d="M91 117V52h12l19 31 19-31h12v65h-13V76l-18 28-18-28v41Z" fill="url(#ulm-orb)" stroke="#b5faff" stroke-width="1"/>
+<circle cx="132" cy="31" r="3" fill="#8dfcff" filter="url(#ulm-glow)"/><path d="M132 20v22M121 31h22" stroke="#8dfcff" stroke-width="1" opacity=".8"/>
+</svg>
