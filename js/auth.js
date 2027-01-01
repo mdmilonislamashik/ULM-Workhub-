@@ -26,7 +26,7 @@
     el.className = `auth-message ${type}`;
   }
 
-  function safeRedirect(value, fallback = "/dashboard") {
+  function safeRedirect(value, fallback = "/") {
     if (!value) return fallback;
     try {
       const decoded = decodeURIComponent(value);
@@ -115,7 +115,7 @@
     }
 
     const callback =
-      `${appOrigin()}/auth-callback?redirect=${encodeURIComponent("/dashboard")}`;
+      `${appOrigin()}/auth-callback?redirect=${encodeURIComponent("/")}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -170,18 +170,18 @@
     return {
       ok: true,
       user: data.user,
-      message: "Login successful. Welcome to ULMFlix!"
+      message: "Login successful. Welcome to ULM WorkHub!"
     };
   }
 
-  async function googleLogin(target = "/dashboard") {
+  async function googleLogin(target = "/") {
     const supabase = getClient();
     if (!supabase) {
       showMessage("Supabase is not connected.", "error");
       return { ok: false };
     }
 
-    const destination = safeRedirect(target, "/dashboard");
+    const destination = safeRedirect(target, "/");
     const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
@@ -308,7 +308,7 @@
       if (result.ok) {
         const redirect = safeRedirect(
           new URLSearchParams(location.search).get("redirect"),
-          "/dashboard"
+          "/"
         );
         setTimeout(() => location.replace(redirect), 350);
       }
@@ -333,7 +333,7 @@
       showMessage(result.message, result.ok ? "success" : "error");
 
       if (result.ok && result.authenticated) {
-        setTimeout(() => location.replace("/dashboard"), 500);
+        setTimeout(() => location.replace("/"), 500);
       }
     });
 
@@ -367,7 +367,7 @@
     const googleRegisterBtn = document.getElementById("googleRegisterBtn");
 
     googleLoginBtn?.addEventListener("click", () => {
-      const target = new URLSearchParams(location.search).get("redirect") || "/dashboard";
+      const target = new URLSearchParams(location.search).get("redirect") || "/";
       googleLogin(target);
     });
 
