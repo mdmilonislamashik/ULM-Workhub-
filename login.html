@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login | ULM WorkHub</title>
+<link rel="stylesheet" href="css/workhub.css">
+<style>
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0,#15231f 0,transparent 45%)}
+.auth-card{width:min(440px,100%);background:#101720;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:30px;box-shadow:0 25px 70px rgba(0,0,0,.35)}
+.brandx{display:block;text-align:center;text-decoration:none;color:#fff;font-size:24px;font-weight:900;letter-spacing:.04em;margin-bottom:25px}.brandx span{color:#18c89b}
+.auth-card h1{text-align:center;margin:0 0 7px;font-size:30px}.sub{text-align:center;color:#91a0b2;margin:0 0 24px}
+.field{margin:13px 0}.field label{display:block;font-size:12px;color:#9aa8b8;margin-bottom:6px}.field input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:11px;background:#0b1118;border:1px solid #293543;color:#fff;outline:none}.field input:focus{border-color:#18c89b}
+.primary,.google{width:100%;padding:13px;border-radius:11px;cursor:pointer;font-weight:900}.primary{border:0;background:#18c89b;color:#04130d}.google{border:1px solid #344150;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;gap:10px}
+.google:disabled,.primary:disabled{opacity:.65;cursor:wait}.divider{display:flex;align-items:center;gap:10px;color:#6f7d8d;font-size:11px;margin:20px 0}.divider:before,.divider:after{content:"";height:1px;background:#293543;flex:1}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}.links a{color:#61e5c0;text-decoration:none}.msg{margin-top:13px;padding:10px;border-radius:9px;background:#0c131a;color:#aebaca;font-size:12px}.security-note{text-align:center;color:#7edfc4;font-size:11px;margin-top:13px}.legal{text-align:center;color:#6f7d8d;font-size:11px;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body><main class="auth-page"><section class="auth-card">
+<a class="brandx" href="index.html">ULM<span>WorkHub</span></a>
+<h1>Welcome back</h1><p class="sub">Sign in to your ULM WorkHub account</p>
+<form id="loginForm" novalidate>
+<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+<button class="primary" id="loginSubmit" type="submit">Login</button>
+</form>
+<div class="divider">OR</div>
+<button class="google" id="googleLoginBtn" type="button">Continue with Google</button>
+<div class="links"><a href="reset-password.html">Forgot your password?</a><a href="register.html">Create an account</a></div>
+<div id="authMessage" class="msg" role="status" aria-live="polite"></div>
+<div class="security-note">🔒 Secure sign-in • Your password is handled by Supabase Auth and is never stored in this page.</div><div class="legal">By continuing, you agree to the ULM WorkHub Terms and Privacy Policy.</div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/auth.js"></script>
+<script src="/js/navbar.js"></script>\n<script src="/js/sw-register.js"></script>
+<script src="js/security-ui.js"></script>
+<script src="/js/ads.js"></script>
+</body></html>

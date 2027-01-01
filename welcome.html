@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061329">
+<meta name="description" content="ULM WorkHub — Work, Create, Earn Together.">
+<title>ULM WorkHub — Welcome</title>
+<style>
+:root{color-scheme:dark;--cyan:#35e2df;--blue:#578bff;--ink:#061329;--white:#f4f9ff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;overflow:hidden;color:var(--white);background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);padding:22px}
+.aurora{position:fixed;inset:-25%;pointer-events:none;background:radial-gradient(circle at 20% 30%,#00d8d233,transparent 28%),radial-gradient(circle at 80% 65%,#655bff35,transparent 30%);filter:blur(35px);animation:drift 10s ease-in-out infinite alternate}
+.card{position:relative;width:min(100%,610px);padding:clamp(30px,6vw,58px) clamp(22px,6vw,54px);text-align:center;border:1px solid #a7dcff30;border-radius:32px;background:linear-gradient(145deg,#ffffff14,#ffffff06);box-shadow:0 30px 100px #0009,inset 0 1px #ffffff18;backdrop-filter:blur(22px);animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.logo{width:clamp(116px,28vw,154px);height:clamp(116px,28vw,154px);margin:0 auto 22px;display:block;filter:drop-shadow(0 15px 30px #00d9ff55);animation:float 4s ease-in-out infinite}
+.brand{font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:.12em;margin:0;background:linear-gradient(100deg,#fff 10%,#b9faff 48%,#62aaff 85%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.kicker{margin:10px 0 0;color:#8cece9;font-size:10px;font-weight:800;letter-spacing:.25em}
+h1{font-size:clamp(31px,7vw,48px);line-height:1.08;letter-spacing:-.045em;margin:28px 0 14px}
+h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.desc{max-width:460px;margin:0 auto;color:#c5d7eb;font-size:clamp(14px,3.5vw,16px);line-height:1.9}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:27px 0 30px}
+.feature{padding:12px 5px;border:1px solid #91dfff24;border-radius:15px;background:#061a35a8;color:#cceeff;font-size:12px;font-weight:750}
+.feature b{display:block;font-size:21px;margin-bottom:5px;color:#4ce4ed}
+.loading-wrap{margin:0 auto;max-width:330px}
+.spinner{width:28px;height:28px;border:3px solid #ffffff20;border-top-color:var(--cyan);border-right-color:var(--blue);border-radius:50%;margin:0 auto 12px;animation:spin .85s linear infinite}
+.loading-title{font-weight:800;font-size:15px;letter-spacing:.04em}
+.loading-sub{color:#8fa8c5;font-size:12px;margin-top:5px}
+.track{height:4px;background:#ffffff1c;border-radius:20px;overflow:hidden;margin:18px auto 13px}
+.track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 18px #39e4e4;animation:progress 4.2s linear forwards}
+.footer{color:#8299b8;font-size:10px;letter-spacing:.17em;font-weight:700}
+.skip{display:inline-block;margin-top:18px;color:#b9d5f3;font-size:12px;text-decoration:none;opacity:.78}
+.skip:hover{opacity:1;color:white}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes progress{to{width:100%}}@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-7px) rotateY(5deg)}}@keyframes drift{to{transform:translate3d(2%, -2%, 0) scale(1.06)}}
+@media(max-width:390px){body{padding:12px}.card{padding:28px 17px;border-radius:25px}.features{gap:6px}.feature{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<main class="card" aria-label="ULM WorkHub welcome screen">
+<svg class="logo" viewBox="0 0 160 160" role="img" aria-label="ULM WorkHub logo" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ffcff"/><stop offset=".48" stop-color="#27bfe9"/><stop offset="1" stop-color="#4c6cff"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b7d7f5"/><stop offset="1" stop-color="#6e9bc9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="80" cy="76" r="55" fill="#0c2e5a" stroke="url(#orb)" stroke-width="2.5"/>
+<path d="M34 72c15-22 40-34 67-29 12 2 23 8 31 17M30 89c20 24 52 34 81 21 8-3 14-8 20-14" fill="none" stroke="#53e9ff" stroke-opacity=".65" stroke-width="2"/>
+<path d="M80 21c-17 14-25 34-25 55s8 42 25 62M80 21c17 14 25 34 25 55s-8 42-25 62" fill="none" stroke="#5baaff" stroke-opacity=".35" stroke-width="1.5"/>
+<ellipse cx="80" cy="79" rx="72" ry="27" fill="none" stroke="url(#orb)" stroke-width="5" transform="rotate(-18 80 79)" filter="url(#glow)"/>
+<path d="M40 95V52h13v31c0 8 4 12 11 12s11-4 11-12V52h13v43c0 15-10 23-24 23S40 110 40 95Z" fill="url(#metal)" stroke="#e8fbff" stroke-width="1"/>
+<path d="M91 117V52h12l19 31 19-31h12v65h-13V76l-18 28-18-28v41Z" fill="url(#orb)" stroke="#b5faff" stroke-width="1"/>
+<circle cx="132" cy="31" r="3" fill="#8dfcff" filter="url(#glow)"/><path d="M132 20v22M121 31h22" stroke="#8dfcff" stroke-width="1" opacity=".8"/>
+</svg>
+<p class="brand">ULM WORKHUB</p>
+<p class="kicker">YOUR DIGITAL WORK HUB</p>
+<h1>Work. Create.<br><span>Earn Together.</span></h1>
+<p class="desc">আপনার কাজ, সার্ভিস, ডিজিটাল পণ্য ও আয়ের সুযোগ—সবকিছু এক জায়গায়। ULM WorkHub-এ স্বাগতম।</p>
+<section class="features" aria-label="WorkHub features">
+<div class="feature"><b>✦</b>Work</div><div class="feature"><b>◇</b>Buy & Sell</div><div class="feature"><b>⌘</b>Play</div><div class="feature"><b>৳</b>Earn</div>
+</section>
+<div class="loading-wrap" role="status" aria-live="polite">
+<div class="spinner"></div><div class="loading-title">ULM WorkHub লোড হচ্ছে…</div>
+<div class="loading-sub">আপনাকে নিরাপদ লগইন পেজে নিয়ে যাওয়া হচ্ছে</div>
+<div class="track"><i></i></div>
+</div>
+<div class="footer">WORK • CREATE • BUY • SELL • EARN</div>
+<a class="skip" href="/login.html">লগইন পেজে যান →</a>
+</main>
+<script>
+(() => {
+  const target = "/login.html";
+  let redirected = false;
+  const enter = () => {
+    if (redirected) return;
+    redirected = true;
+    // Mark the intro as seen for this browser tab.
+    try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
+    window.location.replace(target);
+  };
+  // A short branded loading moment, then automatically open the login page.
+  window.setTimeout(enter, 4300);
+  // If the visitor taps the page, allow immediate entry.
+  document.querySelector(".card").addEventListener("click", (event) => {
+    if (event.target.closest("a")) return;
+    enter();
+  }, { once: true });
+})();
+</script>
+</body>
+</html>

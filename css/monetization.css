@@ -1,0 +1,16 @@
+
+/* Monetization / AdSense */
+.ad-slot{width:100%;min-height:92px;margin:18px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad-placeholder{width:100%;min-height:92px;border:1px dashed #2f3b4c;border-radius:14px;background:#0b1017;color:#718096;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px}
+.ad-placeholder span{font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.ad-placeholder small{font-size:11px;max-width:620px}
+.ads-consent{position:fixed;left:18px;right:18px;bottom:18px;z-index:4000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;background:#111923;border:1px solid #344255;border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.55)}
+.ads-consent p{margin:5px 0 0;color:#9ba8b9;font-size:12px;max-width:760px}
+.ads-consent-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ads-consent button{border:1px solid #344255;background:#18212d;color:#fff;padding:9px 12px;border-radius:10px;font-weight:700}
+.ads-consent .btn-primary{background:linear-gradient(135deg,var(--brand),#8b68ff);border-color:transparent}
+.revenue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.revenue-card{position:relative;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#141c27,#0e141c)}
+.revenue-card .revenue-icon{font-size:30px}
+.revenue-card .revenue-tag{display:inline-block;margin-top:10px;padding:4px 8px;border-radius:999px;font-size:10px;color:#8fead0;background:rgba(32,214,138,.09);border:1px solid rgba(32,214,138,.2)}
+@media(max-width:700px){.ads-consent{left:10px;right:10px;bottom:10px;display:block}.ads-consent-actions{margin-top:10px}}

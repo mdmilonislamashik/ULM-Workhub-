@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>Projects | ULM WorkHub</title>
+
+  <meta
+    name="description"
+    content="Discover real projects, browse opportunities and apply to work through ULM WorkHub."
+  >
+
+  <link rel="stylesheet" href="css/workhub.css">
+
+  <style>
+    :root {
+      --project-panel: rgba(16, 21, 29, .92);
+      --project-border: rgba(255,255,255,.09);
+      --project-muted: #94a3b8;
+      --project-accent: #63f1d1;
+    }
+
+    .projects-hero {
+      margin-top: 28px;
+      padding: 34px;
+      border: 1px solid var(--project-border);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at top right, rgba(99,241,209,.10), transparent 35%),
+        var(--project-panel);
+    }
+
+    .projects-hero h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.05;
+    }
+
+    .projects-hero p {
+      max-width: 760px;
+      color: var(--project-muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .project-toolbar {
+      margin-top: 22px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 12px;
+      border: 1px solid var(--project-border);
+      border-radius: 18px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .project-toolbar label {
+      display: block;
+      margin-bottom: 7px;
+      color: #aeb8c6;
+      font-size: 13px;
+    }
+
+    .project-toolbar input,
+    .project-toolbar select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: #0c1118;
+      color: inherit;
+      outline: none;
+    }
+
+    .project-toolbar input:focus,
+    .project-toolbar select:focus {
+      border-color: rgba(99,241,209,.5);
+    }
+
+    .project-summary {
+      margin: 20px 0 12px;
+      color: var(--project-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--project-border);
+      background: var(--project-panel);
+      transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99,241,209,.24);
+      box-shadow: 0 16px 45px rgba(0,0,0,.18);
+    }
+
+    .project-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .project-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(99,241,209,.10);
+      color: var(--project-accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .project-status {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .project-card h3 {
+      margin: 0 0 9px;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .project-description {
+      color: var(--project-muted);
+      line-height: 1.6;
+      font-size: 14px;
+      min-height: 68px;
+      margin-bottom: 18px;
+    }
+
+    .project-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 17px;
+    }
+
+    .project-meta-item {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .project-meta-item small {
+      display: block;
+      color: #7f8b9c;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .project-meta-item strong {
+      display: block;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .project-budget {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .project-owner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.07);
+      margin-top: auto;
+      color: var(--project-muted);
+      font-size: 13px;
+    }
+
+    .project-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #18212c;
+    }
+
+    .project-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .project-card-actions .btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .projects-state {
+      padding: 38px 24px;
+      text-align: center;
+      border: 1px solid var(--project-border);
+      border-radius: 20px;
+      background: var(--project-panel);
+    }
+
+    .projects-state h3 {
+      margin: 0 0 8px;
+    }
+
+    .projects-state p {
+      margin: 0 auto 18px;
+      max-width: 560px;
+      color: var(--project-muted);
+      line-height: 1.6;
+    }
+
+    .projects-loading {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .project-skeleton {
+      height: 310px;
+      border-radius: 20px;
+      background: linear-gradient(
+        90deg,
+        rgba(255,255,255,.035),
+        rgba(255,255,255,.08),
+        rgba(255,255,255,.035)
+      );
+      background-size: 200% 100%;
+      animation: projectLoading 1.4s infinite;
+    }
+
+    @keyframes projectLoading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .login-notice {
+      margin-top: 18px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid rgba(255,193,7,.18);
+      background: rgba(255,193,7,.07);
+      color: #d8dee8;
+      font-size: 13px;
+    }
+
+    .login-notice strong {
+      color: #f5c84c;
+    }
+
+    @media (max-width: 980px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .projects-loading {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .project-toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .projects-hero {
+        padding: 24px 18px;
+      }
+
+      .project-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-loading {
+        grid-template-columns: 1fr;
+      }
+
+      .project-actions {
+        flex-direction: column;
+      }
+
+      .project-actions .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="nav" data-site-nav></nav>
+
+  <main>
+    <div class="container">
+
+      <!-- HERO -->
+      <section class="projects-hero">
+
+        <span class="eyebrow">PROJECT MARKETPLACE</span>
+
+        <h1>
+          Find projects that fit your skills
+        </h1>
+
+        <p>
+          Discover projects published by real ULM WorkHub users.
+          Browse available work, review project details and apply
+          when you find the right opportunity.
+        </p>
+
+        <div class="project-actions">
+
+          <a
+            class="btn btn-primary"
+            href="marketplace.html"
+          >
+            Browse Marketplace
+          </a>
+
+          <a
+            class="btn"
+            href="dashboard.html"
+          >
+            My Activity
+          </a>
+
+          <a
+            class="btn"
+            href="jobs.html#post"
+          >
+            Post a Job
+          </a>
+
+        </div>
+
+        <div
+          id="projectLoginNotice"
+          class="login-notice"
+          style="display:none"
+        >
+          <strong>Login required for project actions.</strong>
+          You can browse published projects, but you must log in
+          to apply, save or interact with a project.
+        </div>
+
+      </section>
+
+
+      <!-- FILTERS -->
+      <section class="section">
+
+        <div class="project-toolbar">
+
+          <div>
+            <label for="projectSearch">
+              Search projects
+            </label>
+
+            <input
+              id="projectSearch"
+              type="search"
+              placeholder="Search by title or description..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label for="projectCategory">
+              Category
+            </label>
+
+            <select id="projectCategory">
+              <option value="">
+                All categories
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label for="projectSort">
+              Sort
+            </label>
+
+            <select id="projectSort">
+
+              <option value="newest">
+                Newest
+              </option>
+
+              <option value="oldest">
+                Oldest
+              </option>
+
+              <option value="title">
+                Title A-Z
+              </option>
+
+              <option value="budget-high">
+                Highest budget
+              </option>
+
+              <option value="budget-low">
+                Lowest budget
+              </option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <div class="project-summary">
+
+          <span id="projectCount">
+            Loading projects...
+          </span>
+
+          <button
+            id="refreshProjects"
+            class="btn"
+            type="button"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+
+        <!-- PROJECT CONTENT -->
+
+        <div id="projectContent">
+
+          <div class="projects-loading">
+
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+
+  <!-- QUICK LINKS -->
+
+  <div class="quick-links">
+
+    <a href="payment-center.html">
+      💳 Payment Center
+    </a>
+
+    <a href="support.html">
+      🛟 Support Center
+    </a>
+
+    <a href="wallet.html">
+      ৳ Wallet
+    </a>
+
+  </div>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <div>
+      ULM WorkHub • Work, Sell, Buy, Play & Earn
+    </div>
+
+    <div class="footer-links">
+
+      <a href="terms.html">
+        Terms
+      </a>
+
+      <a href="privacy.html">
+        Privacy
+      </a>
+
+      <a href="support.html">
+        Support
+      </a>
+
+      <a href="contact.html">
+        Contact
+      </a>
+
+    </div>
+
+    <div class="footer-links">
+
+      <a href="monetization.html">
+        Monetization
+      </a>
+
+      <a href="guides.html">
+        Guides
+      </a>
+
+    </div>
+
+  </footer>
+
+
+  <!-- EXISTING SITE FILES -->
+
+  <script src="js/workhub.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="/js/sw-register.js"></script>
+  <script src="js/ads.js"></script>
+
+
+  <!-- PROJECT MARKETPLACE LOGIC -->
+
+  <script>
+
+    (() => {
+
+      "use strict";
+
+      let supabaseClient = null;
+      let currentUser = null;
+      let allProjects = [];
+
+      const $ = (selector) =>
+        document.querySelector(selector);
+
+
+      /* =========================
+         ESCAPE HTML
+      ========================= */
+
+      function escapeHTML(value) {
+
+        return String(value ?? "")
+          .replace(/[&<>'"]/g, (char) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "'": "&#39;",
+            '"': "&quot;"
+          }[char]));
+
+      }
+
+
+      /* =========================
+         MONEY
+      ========================= */
+
+      function money(value) {
+
+        const amount = Number(value || 0);
+
+        return `৳${amount.toLocaleString("en-BD", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+
+      }
+
+
+      /* =========================
+         SUPABASE DETECTION
+      ========================= */
+
+      function getSupabase() {
+
+        if (
+          window.SF_SUPABASE &&
+          typeof window.SF_SUPABASE.from === "function"
+        ) {
+          return window.SF_SUPABASE;
+        }
+
+        if (
+          window.supabaseClient &&
+          typeof window.supabaseClient.from === "function"
+        ) {
+          return window.supabaseClient;
+        }
+
+        if (
+          window.supabase &&
+          typeof window.supabase.from === "function"
+        ) {
+          return window.supabase;
+        }
+
+        return null;
+
+      }
+
+
+      /* =========================
+         AUTH
+      ========================= */
+
+      async function loadUser() {
+
+        supabaseClient = getSupabase();
+
+        if (!supabaseClient) {
+
+          console.warn(
+            "[Projects] Supabase client not found."
+          );
+
+          return null;
+
+        }
+
+        try {
+
+          const {
+            data,
+            error
+          } = await supabaseClient.auth.getUser();
+
+          if (error) {
+
+            console.warn(
+              "[Projects] Auth check:",
+              error.message
+            );
+
+            return null;
+
+          }
+
+          return data?.user || null;
+
+        } catch (error) {
+
+          console.warn(
+            "[Projects] Auth error:",
+            error
+          );
+
+          return null;
+
+        }
+
+      }
+
+
+      /* =========================
+         PROJECT QUERY
+      ========================= */
+
+      async function fetchProjects() {
+
+        if (!supabaseClient) {
+
+          throw new Error(
+            "Secure database connection is unavailable."
+          );
+
+        }
+
+
+        /*
+         * We use listings because that is the
+         * marketplace table already present
+         * in your ULM WorkHub database.
+         */
+
+        let query =
+          supabaseClient
+            .from("listings")
+            .select(`
+              id,
+              seller_id,
+              title,
+              description,
+              category,
+              price,
+              status,
+              created_at,
+              profiles:seller_id (
+                id,
+                full_name,
+                username,
+                display_name,
+                avatar_url
+              )
+            `)
+            .eq("status", "published");
+
+
+        const {
+          data,
+          error
+        } = await query
+          .order("created_at", {
+            ascending: false
+          });
+
+
+        if (error) {
+
+          console.error(
+            "[Projects] Database error:",
+            error
+          );
+
+          throw error;
+
+        }
+
+
+        return Array.isArray(data)
+          ? data
+          : [];
+
+      }
+
+
+      /* =========================
+         CATEGORY
+      ========================= */
+
+      function populateCategories() {
+
+        const select =
+          $("#projectCategory");
+
+        if (!select) return;
+
+
+        const categories = [
+          ...new Set(
+            allProjects
+              .map(project =>
+                String(project.category || "").trim()
+              )
+              .filter(Boolean)
+          )
+        ].sort(
+          (a, b) =>
+            a.localeCompare(b)
+        );
+
+
+        select.innerHTML =
+          `<option value="">
+             All categories
+           </option>` +
+          categories
+            .map(category =>
+              `<option value="${escapeHTML(category)}">
+                 ${escapeHTML(category)}
+               </option>`
+            )
+            .join("");
+
+      }
+
+
+      /* =========================
+         PROJECT FILTER
+      ========================= */
+
+      function getFilteredProjects() {
+
+        const search =
+          String(
+            $("#projectSearch")?.value || ""
+          )
+            .trim()
+            .toLowerCase();
+
+
+        const category =
+          $("#projectCategory")?.value || "";
+
+
+        const sort =
+          $("#projectSort")?.value ||
+          "newest";
+
+
+        let projects =
+          allProjects.filter(project => {
+
+            const title =
+              String(
+                project.title || ""
+              ).toLowerCase();
+
+            const description =
+              String(
+                project.description || ""
+              ).toLowerCase();
+
+            const matchesSearch =
+              !search ||
+              title.includes(search) ||
+              description.includes(search);
+
+            const matchesCategory =
+              !category ||
+              project.category === category;
+
+            return (
+              matchesSearch &&
+              matchesCategory
+            );
+
+          });
+
+
+        projects.sort(
+          (a, b) => {
+
+            if (sort === "oldest") {
+
+              return new Date(a.created_at) -
+                new Date(b.created_at);
+
+            }
+
+
+            if (sort === "title") {
+
+              return String(a.title || "")
+                .localeCompare(
+                  String(b.title || "")
+                );
+
+            }
+
+
+            if (sort === "budget-high") {
+
+              return Number(b.price || 0) -
+                Number(a.price || 0);
+
+            }
+
+
+            if (sort === "budget-low") {
+
+              return Number(a.price || 0) -
+                Number(b.price || 0);
+
+            }
+
+
+            return new Date(b.created_at) -
+              new Date(a.created_at);
+
+          }
+        );
+
+
+        return projects;
+
+      }
+
+
+      /* =========================
+         OWNER NAME
+      ========================= */
+
+      function ownerName(project) {
+
+        const profile =
+          project.profiles;
+
+        if (!profile) {
+
+          return "ULM WorkHub user";
+
+        }
+
+        return (
+          profile.display_name ||
+          profile.full_name ||
+          profile.username ||
+          "ULM WorkHub user"
+        );
+
+      }
+
+
+      /* =========================
+         PROJECT CARD
+      ========================= */
+
+      function projectCard(project) {
+
+        const id =
+          escapeHTML(project.id);
+
+        const title =
+          escapeHTML(
+            project.title ||
+            "Untitled project"
+          );
+
+        const description =
+          escapeHTML(
+            project.description ||
+            "No project description provided."
+          );
+
+
+        const category =
+          escapeHTML(
+            project.category ||
+            "General"
+          );
+
+
+        const budget =
+          money(project.price);
+
+
+        const owner =
+          escapeHTML(
+            ownerName(project)
+          );
+
+
+        const avatar =
+          project.profiles?.avatar_url
+            ? escapeHTML(
+                project.profiles.avatar_url
+              )
+            : "";
+
+
+        const created =
+          project.created_at
+            ? new Date(
+                project.created_at
+              ).toLocaleDateString(
+                "en-BD",
+                {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric"
+                }
+              )
+            : "Recently";
+
+
+        const avatarHTML =
+          avatar
+            ? `
+              <img
+                class="project-avatar"
+                src="${avatar}"
+                alt=""
+                loading="lazy"
+                onerror="this.style.display='none'"
+              >
+            `
+            : `
+              <div class="project-avatar"></div>
+            `;
+
+
+        const actionHTML =
+          currentUser
+            ? `
+              <div class="project-card-actions">
+
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  data-apply-project="${id}"
+                >
+                  Apply
+                </button>
+
+                <button
+                  class="btn"
+                  type="button"
+                  data-view-project="${id}"
+                >
+                  Details
+                </button>
+
+              </div>
+            `
+            : `
+              <div class="project-card-actions">
+
+                <a
+                  class="btn btn-primary"
+                  href="login.html?redirect=${encodeURIComponent(
+                    "projects.html"
+                  )}"
+                >
+                  Login to Apply
+                </a>
+
+                <button
+                  class="btn"
+                  type="button"
+                  data-view-project="${id}"
+                >
+                  Details
+                </button>
+
+              </div>
+            `;
+
+
+        return `
+          <article
+            class="project-card"
+            data-project-id="${id}"
+          >
+
+            <div class="project-card-top">
+
+              <span class="project-badge">
+                ${category}
+              </span>
+
+              <span class="project-status">
+                Published
+              </span>
+
+            </div>
+
+
+            <h3>
+              ${title}
+            </h3>
+
+
+            <p class="project-description">
+              ${description.length > 180
+                ? description.slice(0, 180) + "..."
+                : description}
+            </p>
+
+
+            <div class="project-meta">
+
+              <div class="project-meta-item">
+
+                <small>
+                  Budget
+                </small>
+
+                <strong class="project-budget">
+                  ${budget}
+                </strong>
+
+              </div>
+
+
+              <div class="project-meta-item">
+
+                <small>
+                  Published
+                </small>
+
+                <strong>
+                  ${created}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <div class="project-owner">
+
+              ${avatarHTML}
+
+              <span>
+                Posted by
+                <strong>
+                  ${owner}
+                </strong>
+              </span>
+
+            </div>
+
+
+            ${actionHTML}
+
+          </article>
+        `;
+
+      }
+
+
+      /* =========================
+         RENDER PROJECTS
+      ========================= */
+
+      function renderProjects() {
+
+        const container =
+          $("#projectContent");
+
+        const count =
+          $("#projectCount");
+
+
+        if (!container) return;
+
+
+        const projects =
+          getFilteredProjects();
+
+
+        if (count) {
+
+          count.textContent =
+            `${projects.length} project${
+              projects.length === 1
+                ? ""
+                : "s"
+            } found`;
+
+        }
+
+
+        if (!projects.length) {
+
+          container.innerHTML = `
+            <div class="projects-state">
+
+              <h3>
+                No matching projects
+              </h3>
+
+              <p>
+                No published projects match
+                your current search and filters.
+                Try another keyword or category.
+              </p>
+
+              <button
+                class="btn"
+                type="button"
+                id="clearProjectFilters"
+              >
+                Clear Filters
+              </button>
+
+            </div>
+          `;
+
+
+          $("#clearProjectFilters")
+            ?.addEventListener(
+              "click",
+              () => {
+
+                $("#projectSearch").value = "";
+                $("#projectCategory").value = "";
+                $("#projectSort").value = "newest";
+
+                renderProjects();
+
+              }
+            );
+
+
+          return;
+
+        }
+
+
+        container.innerHTML = `
+          <div class="projects-grid">
+            ${projects
+              .map(projectCard)
+              .join("")}
+          </div>
+        `;
+
+
+        container
+          .querySelectorAll(
+            "[data-apply-project]"
+          )
+          .forEach(button => {
+
+            button.addEventListener(
+              "click",
+              () => {
+
+                const id =
+                  button.dataset.applyProject;
+
+                applyToProject(id);
+
+              }
+            );
+
+          });
+
+
+        container
+          .querySelectorAll(
+            "[data-view-project]"
+          )
+          .forEach(button => {
+
+            button.addEventListener(
+              "click",
+              () => {
+
+                const id =
+                  button.dataset.viewProject;
+
+                viewProject(id);
+
+              }
+            );
+
+          });
+
+      }
+
+
+      /* =========================
+         VIEW PROJECT
+      ========================= */
+
+      function viewProject(projectId) {
+
+        const project =
+          allProjects.find(
+            item =>
+              String(item.id) ===
+              String(projectId)
+          );
+
+
+        if (!project) return;
+
+
+        const title =
+          project.title ||
+          "Project";
+
+
+        const details =
+          `
+          ${title}
+
+          Budget: ${money(project.price)}
+
+          Category: ${
+            project.category || "General"
+          }
+
+          ${project.description || ""}
+          `;
+
+
+        /*
+         * Keep the existing application
+         * workflow compatible.
+         */
+
+        if (currentUser) {
+
+          const go =
+            confirm(
+              details +
+              "\n\nDo you want to apply?"
+            );
+
+          if (go) {
+
+            applyToProject(projectId);
+
+          }
+
+        } else {
+
+          alert(
+            details +
+            "\n\nPlease log in to apply."
+          );
+
+        }
+
+      }
+
+
+      /* =========================
+         APPLY
+      ========================= */
+
+      function applyToProject(projectId) {
+
+        if (!currentUser) {
+
+          location.href =
+            `login.html?redirect=${encodeURIComponent(
+              "projects.html"
+            )}`;
+
+          return;
+
+        }
+
+
+        const project =
+          allProjects.find(
+            item =>
+              String(item.id) ===
+              String(projectId)
+          );
+
+
+        if (!project) {
+
+          alert(
+            "Project could not be found."
+          );
+
+          return;
+
+        }
+
+
+        location.href =
+          `application.html?type=project&project_id=${
+            encodeURIComponent(project.id)
+          }&title=${
+            encodeURIComponent(project.title || "")
+          }`;
+
+      }
+
+
+      /* =========================
+         ERROR STATE
+      ========================= */
+
+      function renderError(message) {
+
+        const container =
+          $("#projectContent");
+
+
+        if (!container) return;
+
+
+        if ($("#projectCount")) {
+
+          $("#projectCount").textContent =
+            "Projects unavailable";
+
+        }
+
+
+        container.innerHTML = `
+          <div class="projects-state">
+
+            <h3>
+              Projects could not be loaded
+            </h3>
+
+            <p>
+              ${escapeHTML(message)}
+            </p>
+
+            <button
+              class="btn btn-primary"
+              type="button"
+              id="retryProjects"
+            >
+              Try Again
+            </button>
+
+          </div>
+        `;
+
+
+        $("#retryProjects")
+          ?.addEventListener(
+            "click",
+            loadProjects
+          );
+
+      }
+
+
+      /* =========================
+         LOAD PROJECTS
+      ========================= */
+
+      async function loadProjects() {
+
+        const container =
+          $("#projectContent");
+
+
+        if (container) {
+
+          container.innerHTML = `
+            <div class="projects-loading">
+
+              <div class="project-skeleton"></div>
+              <div class="project-skeleton"></div>
+              <div class="project-skeleton"></div>
+
+            </div>
+          `;
+
+        }
+
+
+        try {
+
+          supabaseClient =
+            getSupabase();
+
+
+          if (!supabaseClient) {
+
+            throw new Error(
+              "Secure database connection is unavailable. Please refresh the page."
+            );
+
+          }
+
+
+          currentUser =
+            await loadUser();
+
+
+          if ($("#projectLoginNotice")) {
+
+            $("#projectLoginNotice").style.display =
+              currentUser
+                ? "none"
+                : "block";
+
+          }
+
+
+          allProjects =
+            await fetchProjects();
+
+
+          populateCategories();
+
+          renderProjects();
+
+
+          console.log(
+            "[Projects] Loaded:",
+            allProjects
+          );
+
+
+        } catch (error) {
+
+          console.error(
+            "[Projects] Load failed:",
+            error
+          );
+
+
+          renderError(
+            error?.message ||
+            "Unable to load projects."
+          );
+
+        }
+
+      }
+
+
+      /* =========================
+         EVENTS
+      ========================= */
+
+      document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+
+          $("#projectSearch")
+            ?.addEventListener(
+              "input",
+              renderProjects
+            );
+
+
+          $("#projectCategory")
+            ?.addEventListener(
+              "change",
+              renderProjects
+            );
+
+
+          $("#projectSort")
+            ?.addEventListener(
+              "change",
+              renderProjects
+            );
+
+
+          $("#refreshProjects")
+            ?.addEventListener(
+              "click",
+              loadProjects
+            );
+
+
+          /*
+           * auth-guard.js can run independently.
+           * We intentionally don't depend on
+           * ULMMarketplace being defined.
+           */
+
+          setTimeout(
+            loadProjects,
+            100
+          );
+
+        }
+      );
+
+
+      /*
+       * Expose useful functions for debugging.
+       */
+
+      window.ULMProjects = {
+        reload: loadProjects,
+        getProjects: () => allProjects,
+        getUser: () => currentUser
+      };
+
+    })();
+
+  </script>
+
+
+  <!-- AUTH GUARD LAST -->
+
+  <script src="/js/auth-guard.js"></script>
+
+</body>
+</html>

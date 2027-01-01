@@ -1,0 +1,155 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/bkash-create",
+      "destination": "/api/payments?action=bkash-create"
+    },
+    {
+      "source": "/api/bkash-callback",
+      "destination": "/api/payments?action=bkash-callback"
+    },
+    {
+      "source": "/api/create-checkout-session",
+      "destination": "/api/payments?action=create-checkout-session"
+    },
+    {
+      "source": "/api/create-sslcommerz-session",
+      "destination": "/api/payments?action=create-sslcommerz-session"
+    },
+    {
+      "source": "/api/sslcommerz-callback",
+      "destination": "/api/payments?action=sslcommerz-callback"
+    },
+    {
+      "source": "/api/sslcommerz-ipn",
+      "destination": "/api/payments?action=sslcommerz-ipn"
+    },
+    {
+      "source": "/api/customer-portal",
+      "destination": "/api/payments?action=customer-portal"
+    },
+    {
+      "source": "/api/stripe-webhook",
+      "destination": "/api/payments?action=stripe-webhook"
+    },
+    {
+      "source": "/api/create-order-bkash",
+      "destination": "/api/orders?action=create-order-bkash"
+    },
+    {
+      "source": "/api/order-bkash-callback",
+      "destination": "/api/orders?action=order-bkash-callback"
+    },
+    {
+      "source": "/api/create-order-sslcommerz-session",
+      "destination": "/api/orders?action=create-order-sslcommerz-session"
+    },
+    {
+      "source": "/api/order-sslcommerz-callback",
+      "destination": "/api/orders?action=order-sslcommerz-callback"
+    },
+    {
+      "source": "/api/order-sslcommerz-ipn",
+      "destination": "/api/orders?action=order-sslcommerz-ipn"
+    },
+    {
+      "source": "/api/create-profile-access-session",
+      "destination": "/api/profile?action=create-profile-access-session"
+    },
+    {
+      "source": "/api/profile-access-callback",
+      "destination": "/api/profile?action=profile-access-callback"
+    },
+    {
+      "source": "/api/profile-access-ipn",
+      "destination": "/api/profile?action=profile-access-ipn"
+    },
+    {
+      "source": "/api/profile-access-status",
+      "destination": "/api/profile?action=profile-access-status"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/file-manager",
+      "destination": "/admin/file-manager.html"
+    },
+    {
+      "source": "/games",
+      "destination": "/games.html"
+    },
+    {
+      "source": "/premium-profile",
+      "destination": "/premium-profile.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/profile.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
+    },
+    {
+      "source": "/application",
+      "destination": "/application.html"
+    },
+    {
+      "source": "/search",
+      "destination": "/search.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/register.html"
+    },
+    {
+      "source": "/auth-callback",
+      "destination": "/auth-callback.html"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/auth-callback.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(self)"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ]
+    }
+  ]
+}
