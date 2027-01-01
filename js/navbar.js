@@ -17,7 +17,7 @@ function installPageLoader(){
  `;document.head.appendChild(style);
  const overlay=document.createElement("div");overlay.id="ulmPageLoader";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
  overlay.innerHTML='<div class="loader-card"><img src="/assets/brand/ulm-workhub-mark.svg" alt=""><div class="loader-ring"></div><strong>ULM WORKHUB</strong><small>Loading your workspace…</small></div>';
- (document.body||document.documentElement).appendChild(overlay);
+ (document.body||document.documentElement).appendChild(overlay);overlay.classList.add("is-active");
  let hideTimer;const show=()=>{clearTimeout(hideTimer);overlay.classList.add("is-active");};
  const hide=()=>{overlay.classList.remove("is-active");};
  window.ULMShowPageLoader=show;window.ULMHidePageLoader=hide;
