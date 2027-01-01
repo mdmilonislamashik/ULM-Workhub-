@@ -75,6 +75,8 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
   const enter = () => {
     if (redirected) return;
     redirected = true;
+    // Mark the intro as seen so the homepage overlay does not play a second time.
+    try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
     window.location.replace(target);
   };
   // A short branded loading moment, then automatically open the actual home page.
