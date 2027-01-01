@@ -16,7 +16,7 @@
 .links{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}.links a{color:#61e5c0;text-decoration:none}.msg{margin-top:13px;padding:10px;border-radius:9px;background:#0c131a;color:#aebaca;font-size:12px}.security-note{text-align:center;color:#7edfc4;font-size:11px;margin-top:13px}.legal{text-align:center;color:#6f7d8d;font-size:11px;margin-top:20px;line-height:1.6}
 </style>
 </head>
-<body><main class="auth-page"><section class="auth-card">
+<body><div id="authTransitionLoader" hidden style="position:fixed;inset:0;z-index:999999;display:none;place-items:center;background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);color:#f4f9ff;font-family:system-ui,sans-serif"><div style="display:grid;justify-items:center;gap:14px"><div style="width:76px;height:76px;border:2px solid #35e2df;border-radius:24px;display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 0 35px #35e2df55">ULM</div><div style="width:29px;height:29px;border:3px solid #ffffff30;border-top-color:#35e2df;border-radius:50%;animation:ulmAuthSpin .75s linear infinite"></div><strong style="letter-spacing:.14em">ULM WORKHUB</strong><small style="color:#a8bfd9">হোম পেজ প্রস্তুত হচ্ছে…</small></div></div><style>@keyframes ulmAuthSpin{to{transform:rotate(360deg)}}</style><main class="auth-page"><section class="auth-card">
 <a class="brandx" href="index.html">ULM<span>WorkHub</span></a>
 <h1>Welcome back</h1><p class="sub">Sign in to your ULM WorkHub account</p>
 <form id="loginForm" novalidate>
@@ -55,6 +55,13 @@
   }
   document.documentElement.classList.remove("ulm-login-session-check");
 })();
+</script>
+<script>
+window.ULMShowAuthTransitionLoader = function(message) {
+  const el=document.getElementById("authTransitionLoader"); if(!el)return;
+  const small=el.querySelector("small"); if(small&&message)small.textContent=message;
+  el.hidden=false; el.style.display="grid";
+};
 </script>
 <script src="/js/navbar.js"></script>
 <script src="/js/sw-register.js"></script>
