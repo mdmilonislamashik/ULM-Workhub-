@@ -76,6 +76,7 @@
     try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
     const destination = safeRedirect(params.get("redirect"));
     showMessage("Signed in successfully. Redirecting...");
+    const loader = document.getElementById("callbackLoader"); if (loader) loader.querySelector("small").textContent = "লগইন সম্পন্ন, হোম পেজ প্রস্তুত হচ্ছে…";
 
     // Remove OAuth parameters before navigating so a stale code cannot be
     // exchanged twice after refresh.
