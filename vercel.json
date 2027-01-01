@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/welcome.html"
-    },
-    {
       "source": "/api/bkash-create",
       "destination": "/api/payments?action=bkash-create"
     },
@@ -154,6 +150,13 @@
           "value": "same-origin-allow-popups"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/welcome.html",
+      "permanent": false
     }
   ]
 }
