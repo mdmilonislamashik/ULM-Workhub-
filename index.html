@@ -46,7 +46,7 @@
     } catch(e) {}
     const client=window.SF_SUPABASE;
     if(client){
-      for(let attempt=0;attempt<8;attempt++){
+      for(let attempt=0;attempt<24;attempt++){
         try{
           const {data,error}=await client.auth.getSession();
           if(!error && data && data.session && data.session.user){
