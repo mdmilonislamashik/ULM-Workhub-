@@ -18,6 +18,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.io.OutputStreamWriter
 import java.util.concurrent.Executors
+import java.security.MessageDigest
+import java.security.SecureRandom
+import android.util.Base64
 
 class MainActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
@@ -28,12 +31,14 @@ class MainActivity : Activity() {
     private val panel = Color.rgb(17, 29, 48)
     private val cyan = Color.rgb(85, 221, 243)
     private var root: LinearLayout? = null
+    private val callbackUri = "ulmworkhub://auth-callback"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = bg
         window.navigationBarColor = bg
         showCover()
+        intent?.data?.let { handleAuthCallback(it) }
     }
 
     private fun base(): LinearLayout {
@@ -67,6 +72,8 @@ class MainActivity : Activity() {
         hero.alpha = 0f; hero.animate().alpha(1f).setDuration(700).start()
         col.addView(label("A smarter place to work and grow", 12, muted, false).apply { gravity = Gravity.CENTER; setPadding(0,dp(22),0,0) })
     }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); intent.data?.let { handleAuthCallback(it) } }
+
     private fun showLogin() {
         val col = base()
         val logo = ImageView(this).apply {
@@ -96,6 +103,29 @@ class MainActivity : Activity() {
         card.addView(password, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(18) })
         val login = button("Login")
         card.addView(login, LinearLayout.LayoutParams(-1, dp(52)))
+        val create = TextView(this).apply { text = "Create a new account"; textSize = 14f; setTextColor(cyan); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD }
+        card.addView(create, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4) })
+        create.setOnClickListener {
+            val e = email.text.toString().trim(); val p = password.text.toString()
+            if (e.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(e).matches()) { toast("Enter a valid email address."); return@setOnClickListener }
+            if (p.length < 6) { toast("Password must be at least 6 characters."); return@setOnClickListener }
+            create.isEnabled = false; create.text = "Creating account…"
+            worker.execute {
+                val r = authPost("/auth/v1/signup", JSONObject().put("email",e).put("password",p))
+                runOnUiThread { create.isEnabled = true; create.text = "Create a new account"; if (r.first) { toast("Account created. Check your email to confirm, then sign in."); } else toast(r.second) }
+            }
+        }
+        val google = TextView(this).apply { text = "G   Continue with Google"; textSize = 14f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD; background = rounded(Color.rgb(23,38,59),14) }
+        card.addView(google, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
+        google.setOnClickListener { startGoogleOAuth() }
+        val forgot = TextView(this).apply { text = "Forgot password?"; textSize = 12f; setTextColor(muted); gravity = Gravity.CENTER }
+        card.addView(forgot, LinearLayout.LayoutParams(-1, dp(40)))
+        forgot.setOnClickListener {
+            val e = email.text.toString().trim()
+            if (e.isBlank()) { toast("Enter your email address first."); return@setOnClickListener }
+            worker.execute { val r = authPost("/auth/v1/recover", JSONObject().put("email",e)); runOnUiThread { toast(if (r.first) "Password reset email sent." else r.second) } }
+        }
+
         login.setOnClickListener {
             val e = email.text.toString().trim()
             val p = password.text.toString()
@@ -140,6 +170,51 @@ class MainActivity : Activity() {
             }
         } catch (e: Exception) {
             false to "Connection error. Please try again."
+        }
+    }
+
+    private fun authPost(path: String, body: JSONObject): Pair<Boolean,String> {
+        return try {
+            val c = URL(supabaseUrl + path).openConnection() as HttpURLConnection
+            c.requestMethod = "POST"; c.connectTimeout = 15000; c.readTimeout = 15000
+            c.setRequestProperty("apikey",supabaseKey); c.setRequestProperty("Content-Type","application/json"); c.doOutput = true
+            OutputStreamWriter(c.outputStream).use { it.write(body.toString()) }
+            val code = c.responseCode; val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val raw = stream.bufferedReader().use { it.readText() }; c.disconnect()
+            val j = if (raw.isBlank()) JSONObject() else JSONObject(raw)
+            if (code in 200..299) true to "Success" else false to j.optString("msg").ifBlank { j.optString("message").ifBlank { "Request failed." } }
+        } catch (_: Exception) { false to "Connection error. Please try again." }
+    }
+
+    private fun startGoogleOAuth() {
+        try {
+            val bytes = ByteArray(32); SecureRandom().nextBytes(bytes)
+            val verifier = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+            val digest = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+            val challenge = Base64.encodeToString(digest, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+            prefs.edit().putString("pkce_verifier",verifier).apply()
+            val uri = Uri.parse(supabaseUrl + "/auth/v1/authorize").buildUpon().appendQueryParameter("provider","google").appendQueryParameter("redirect_to",callbackUri).appendQueryParameter("code_challenge",challenge).appendQueryParameter("code_challenge_method","s256").build()
+            startActivity(Intent(Intent.ACTION_VIEW,uri))
+        } catch (_: Exception) { toast("Could not open Google sign-in.") }
+    }
+
+    private fun handleAuthCallback(uri: Uri) {
+        if (uri.scheme != "ulmworkhub" || uri.host != "auth-callback") return
+        val code = uri.getQueryParameter("code") ?: return
+        val verifier = prefs.getString("pkce_verifier",null) ?: return
+        worker.execute {
+            val c = URL(supabaseUrl + "/auth/v1/token?grant_type=pkce").openConnection() as HttpURLConnection
+            c.requestMethod = "POST"; c.connectTimeout = 15000; c.readTimeout = 15000
+            c.setRequestProperty("apikey",supabaseKey); c.setRequestProperty("Content-Type","application/json"); c.doOutput = true
+            val body = JSONObject().put("auth_code",code).put("code_verifier",verifier)
+            OutputStreamWriter(c.outputStream).use { it.write(body.toString()) }
+            val status = c.responseCode; val stream = if (status in 200..299) c.inputStream else c.errorStream
+            val raw = stream.bufferedReader().use { it.readText() }; c.disconnect()
+            runOnUiThread {
+                prefs.edit().remove("pkce_verifier").apply()
+                if (status in 200..299) { val j = JSONObject(raw); prefs.edit().putString("access_token",j.optString("access_token")).putString("refresh_token",j.optString("refresh_token")).apply(); showHome() }
+                else { toast("Google sign-in could not be completed. Check Supabase Google provider settings."); showLogin() }
+            }
         }
     }
 
