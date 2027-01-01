@@ -12,7 +12,7 @@
 html.ulm-auth-check body{visibility:visible}
 html,body{margin:0;min-height:100%;font-family:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
 body{min-height:100svh;display:grid;place-items:center;overflow:hidden;color:var(--white);background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);padding:22px}
-.boot-loader{position:fixed;inset:0;z-index:20;display:grid;align-content:center;justify-items:center;gap:13px;background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);transition:opacity .25s ease,visibility .25s ease}.boot-loader.is-hidden{opacity:0;visibility:hidden}.boot-mark{width:74px;height:74px;display:grid;place-items:center;border:2px solid #45dff0;border-radius:24px;color:#e9fdff;font-size:25px;font-weight:950;box-shadow:0 0 35px #35e2df55}.boot-spin{width:27px;height:27px;border:3px solid #ffffff22;border-top-color:#35e2df;border-radius:50%;animation:spin .75s linear infinite}.boot-loader strong{letter-spacing:.15em;font-size:12px}.boot-loader small{font-size:12px;color:#9db5d0}.aurora{position:fixed;inset:-25%;pointer-events:none;background:radial-gradient(circle at 20% 30%,#00d8d233,transparent 28%),radial-gradient(circle at 80% 65%,#655bff35,transparent 30%);filter:blur(35px);animation:drift 10s ease-in-out infinite alternate}
+.aurora{position:fixed;inset:-25%;pointer-events:none;background:radial-gradient(circle at 20% 30%,#00d8d233,transparent 28%),radial-gradient(circle at 80% 65%,#655bff35,transparent 30%);filter:blur(35px);animation:drift 10s ease-in-out infinite alternate}
 .card{position:relative;width:min(100%,610px);padding:clamp(30px,6vw,58px) clamp(22px,6vw,54px);text-align:center;border:1px solid #a7dcff30;border-radius:32px;background:linear-gradient(145deg,#ffffff14,#ffffff06);box-shadow:0 30px 100px #0009,inset 0 1px #ffffff18;backdrop-filter:blur(22px);animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
 .logo{width:clamp(116px,28vw,154px);height:clamp(116px,28vw,154px);margin:0 auto 22px;display:block;filter:drop-shadow(0 15px 30px #00d9ff55);animation:float 4s ease-in-out infinite}
 .brand{font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:.12em;margin:0;background:linear-gradient(100deg,#fff 10%,#b9faff 48%,#62aaff 85%);background-clip:text;-webkit-background-clip:text;color:transparent}
@@ -38,7 +38,6 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
 </style>
 </head>
 <body>
-<div class="boot-loader" id="bootLoader" role="status" aria-live="polite"><div class="boot-mark">ULM</div><div class="boot-spin"></div><strong>ULM WORKHUB</strong><small>ওয়েবসাইট প্রস্তুত হচ্ছে…</small></div>
 <div class="aurora" aria-hidden="true"></div>
 <main class="card" aria-label="ULM WorkHub welcome screen">
 <svg class="logo" viewBox="0 0 160 160" role="img" aria-label="ULM WorkHub logo" xmlns="http://www.w3.org/2000/svg">
@@ -95,13 +94,18 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
     }
   }
 
-  document.documentElement.classList.remove("ulm-auth-check"); document.getElementById("bootLoader")?.classList.add("is-hidden");
+  document.documentElement.classList.remove("ulm-auth-check");
   let redirected = false;
   const enter = () => {
     if (redirected) return;
     redirected = true;
     try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
-    window.location.replace("/login.html");
+    const loader = document.createElement("div");
+    loader.id = "welcomeTransitionLoader";
+    loader.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;align-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);color:#f4f9ff;font-family:system-ui,sans-serif";
+    loader.innerHTML = '<svg viewBox="0 0 160 160" width="82" height="82" aria-hidden="true"><circle cx="80" cy="76" r="55" fill="#0c2e5a" stroke="#35e2df" stroke-width="3"/><ellipse cx="80" cy="79" rx="72" ry="27" fill="none" stroke="#578bff" stroke-width="5" transform="rotate(-18 80 79)"/><path d="M40 95V52h13v31c0 8 4 12 11 12s11-4 11-12V52h13v43c0 15-10 23-24 23S40 110 40 95Z" fill="#dcecff"/><path d="M91 117V52h12l19 31 19-31h12v65h-13V76l-18 28-18-28v41Z" fill="#35d9f2"/></svg><div style="width:30px;height:30px;border:3px solid #ffffff30;border-top-color:#35e2df;border-radius:50%;animation:spin .75s linear infinite"></div><strong style="letter-spacing:.14em">ULM WORKHUB</strong><small style="color:#a8bfd9">লগইন পেজ প্রস্তুত হচ্ছে…</small>';
+    document.body.appendChild(loader);
+    setTimeout(() => window.location.replace("/login.html"), 450);
   };
 
   // If this tab already showed the intro, never show it a second time.
