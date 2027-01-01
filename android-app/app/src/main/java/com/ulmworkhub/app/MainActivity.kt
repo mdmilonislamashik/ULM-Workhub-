@@ -227,7 +227,7 @@ class MainActivity : Activity() {
             val raw = stream.bufferedReader().use { it.readText() }; c.disconnect()
             runOnUiThread {
                 prefs.edit().remove("pkce_verifier").apply()
-                if (status in 200..299) { val j = JSONObject(raw); prefs.edit().putString("access_token",j.optString("access_token")).putString("refresh_token",j.optString("refresh_token")).apply(); showHome() }
+                if (status in 200..299) { val j = JSONObject(raw); prefs.edit().putString("access_token",j.optString("access_token")).putString("refresh_token",j.optString("refresh_token")).putString("email",j.optJSONObject("user")?.optString("email", "") ?: "").apply(); showHome() }
                 else { toast("Google sign-in could not be completed. Check Supabase Google provider settings."); showLogin() }
             }
         }
@@ -240,7 +240,7 @@ class MainActivity : Activity() {
         top.addView(logo, LinearLayout.LayoutParams(dp(48), dp(48)))
         top.addView(label("ULM Workhub", 20, Color.WHITE, true).apply { setPadding(dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
         val profile = TextView(this).apply {
-            text = "PROFILE  ⋮"; setTextColor(cyan); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            text = "PROFILE"; setTextColor(cyan); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         top.addView(profile)
