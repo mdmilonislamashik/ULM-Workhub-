@@ -302,11 +302,19 @@
     const loginForm = document.getElementById("loginForm");
     loginForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (loginForm.dataset.submitting === "1") return;
+      loginForm.dataset.submitting = "1";
+      const submitButton = document.getElementById("loginSubmit");
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Signing in…"; }
 
       const email = document.getElementById("email")?.value;
       const password = document.getElementById("password")?.value;
-      const result = await login(email, password);
-
+      let result;
+      try {
+        result = await login(email, password);
+      } catch (error) {
+        result = { ok: false, message: error?.message || "Login failed. Please try again." };
+      }
       showMessage(result.message, result.ok ? "success" : "error");
 
       if (result.ok) {
@@ -315,8 +323,11 @@
           new URLSearchParams(location.search).get("redirect"),
           "/index.html"
         );
-        setTimeout(() => location.replace(redirect), 350);
+        window.location.replace(redirect);
+        return;
       }
+      loginForm.dataset.submitting = "0";
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Login"; }
     });
 
     const registerForm = document.getElementById("registerForm");
