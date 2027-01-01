@@ -1,6 +1,23 @@
 -- ULM WorkHub marketplace trust workflows
 alter table public.profiles add column if not exists seller_verified boolean not null default false;
 
+create or replace function public.protect_profile_security_fields()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public as $
+begin
+  if old.role is distinct from new.role and coalesce(auth.jwt()->>'role','')<>'service_role' and not public.is_admin() then
+    raise exception 'Only an administrator can change roles';
+  end if;
+  if old.account_status is distinct from new.account_status and coalesce(auth.jwt()->>'role','')<>'service_role' and not public.is_admin() then
+    raise exception 'Only an administrator can change account status';
+  end if;
+  if old.seller_verified is distinct from new.seller_verified and coalesce(auth.jwt()->>'role','')<>'service_role' and not public.is_admin() then
+    raise exception 'Only an administrator can change seller verification';
+  end if;
+  return new;
+end $;
+
+
+
 create table if not exists public.seller_verification_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
