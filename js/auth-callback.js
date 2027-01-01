@@ -73,6 +73,7 @@
     const user = current.session.user;
     if (window.SFAuth?.syncLocalUser) await window.SFAuth.syncLocalUser(user);
 
+    try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
     const destination = safeRedirect(params.get("redirect"));
     showMessage("Signed in successfully. Redirecting...");
 
