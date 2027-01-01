@@ -62,24 +62,24 @@ h1 span{background:linear-gradient(90deg,#45e6dc,#74a8ff);background-clip:text;-
 </section>
 <div class="loading-wrap" role="status" aria-live="polite">
 <div class="spinner"></div><div class="loading-title">ULM WorkHub লোড হচ্ছে…</div>
-<div class="loading-sub">আপনাকে হোমপেজে নিয়ে যাওয়া হচ্ছে</div>
+<div class="loading-sub">আপনাকে নিরাপদ লগইন পেজে নিয়ে যাওয়া হচ্ছে</div>
 <div class="track"><i></i></div>
 </div>
 <div class="footer">WORK • CREATE • BUY • SELL • EARN</div>
-<a class="skip" href="/index.html">এখনই প্রবেশ করুন →</a>
+<a class="skip" href="/login.html">লগইন পেজে যান →</a>
 </main>
 <script>
 (() => {
-  const target = "/index.html";
+  const target = "/login.html";
   let redirected = false;
   const enter = () => {
     if (redirected) return;
     redirected = true;
-    // Mark the intro as seen so the homepage overlay does not play a second time.
+    // Mark the intro as seen for this browser tab.
     try { sessionStorage.setItem("ulmWelcomeSeen", "1"); } catch (e) {}
     window.location.replace(target);
   };
-  // A short branded loading moment, then automatically open the actual home page.
+  // A short branded loading moment, then automatically open the login page.
   window.setTimeout(enter, 4300);
   // If the visitor taps the page, allow immediate entry.
   document.querySelector(".card").addEventListener("click", (event) => {
