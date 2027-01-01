@@ -36,16 +36,26 @@
   document.documentElement.classList.add("ulm-auth-gate");
   async function route(){
     try {
-      const client=window.SF_SUPABASE;
-      if(!client) throw new Error("Authentication client unavailable");
-      const {data,error}=await client.auth.getSession();
-      if(error) throw error;
-      if(data&&data.session&&data.session.user){
+      // A successful sign-in sets this one-tab handoff before navigation.
+      // Consume it here to avoid a false welcome/login loop during session hydration.
+      if (sessionStorage.getItem("ulmAuthenticatedJustNow") === "1") {
+        sessionStorage.removeItem("ulmAuthenticatedJustNow");
         document.documentElement.classList.remove("ulm-auth-gate");
         return;
       }
-    } catch(error) {
-      console.warn("ULM WorkHub access check:",error);
+    } catch(e) {}
+    const client=window.SF_SUPABASE;
+    if(client){
+      for(let attempt=0;attempt<8;attempt++){
+        try{
+          const {data,error}=await client.auth.getSession();
+          if(!error && data && data.session && data.session.user){
+            document.documentElement.classList.remove("ulm-auth-gate");
+            return;
+          }
+        }catch(error){ console.warn("ULM WorkHub session check:",error); }
+        await new Promise(resolve=>setTimeout(resolve,250));
+      }
     }
     window.location.replace("/welcome.html");
   }
