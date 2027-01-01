@@ -2,7 +2,7 @@
 alter table public.profiles add column if not exists seller_verified boolean not null default false;
 
 create or replace function public.protect_profile_security_fields()
-returns trigger language plpgsql security definer set search_path=pg_catalog,public as $
+returns trigger language plpgsql security definer set search_path=pg_catalog,public as $function$
 begin
   if old.role is distinct from new.role and coalesce(auth.jwt()->>'role','')<>'service_role' and not public.is_admin() then
     raise exception 'Only an administrator can change roles';
@@ -14,16 +14,16 @@ begin
     raise exception 'Only an administrator can change seller verification';
   end if;
   return new;
-end $;
+end $function$;
 
 
 
 
 create or replace function public.get_verified_seller_ids(p_seller_ids uuid[])
-returns uuid[] language sql stable security definer set search_path=pg_catalog,public as $
+returns uuid[] language sql stable security definer set search_path=pg_catalog,public as $function$
   select coalesce(array_agg(id),'{}'::uuid[]) from public.profiles
   where id=any(coalesce(p_seller_ids,'{}'::uuid[])) and seller_verified=true and account_status='active'
-$;
+$function$;
 revoke all on function public.get_verified_seller_ids(uuid[]) from public;
 grant execute on function public.get_verified_seller_ids(uuid[]) to anon,authenticated;
 
@@ -163,7 +163,7 @@ end $$;
 
 
 create or replace function public.admin_list_marketplace_trust_queue()
-returns jsonb language plpgsql security definer set search_path=pg_catalog,public as $
+returns jsonb language plpgsql security definer set search_path=pg_catalog,public as $function$
 declare v_result jsonb;
 begin
   if not public.is_admin() then raise exception 'Admin access required'; end if;
@@ -180,7 +180,7 @@ begin
     ) order by d.created_at) from public.marketplace_disputes d join public.orders o on o.id=d.order_id left join public.listings l on l.id=o.listing_id where d.status in ('open','under_review')),'[]'::jsonb)
   ) into v_result;
   return v_result;
-end $;
+end $function$;
 revoke all on function public.admin_list_marketplace_trust_queue() from public,anon;
 grant execute on function public.admin_list_marketplace_trust_queue() to authenticated;
 
