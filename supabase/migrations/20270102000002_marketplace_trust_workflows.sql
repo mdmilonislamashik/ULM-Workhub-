@@ -73,8 +73,7 @@ begin
   if v_user is null then raise exception 'Authentication required'; end if;
   select * into v_order from public.orders where id=p_order_id for update;
   if not found or (v_order.buyer_id<>v_user and v_order.seller_id<>v_user) then raise exception 'Order not found or access denied'; end if;
-  if v_order.status not in ('paid','in_progress','delivered','completed') then raise exception 'A dispute can only be opened for a paid or active order'; end if;
-  if v_order.status='completed' and v_order.updated_at < now()-interval '7 days' then raise exception 'The dispute window for this completed order has expired'; end if;
+  if v_order.status not in ('paid','in_progress','delivered') then raise exception 'A dispute can only be opened before delivery is accepted. For completed orders, contact Support Center.'; end if;
   if p_reason not in ('not_received','not_as_described','late_delivery','payment_issue','communication','other') then raise exception 'Invalid dispute reason'; end if;
   if length(trim(coalesce(p_description,''))) not between 20 and 4000 then raise exception 'Please describe the issue in 20–4000 characters'; end if;
   insert into public.marketplace_disputes(order_id,opened_by,reason,description,previous_order_status) values(p_order_id,v_user,p_reason,trim(p_description),v_order.status) returning * into v_row;
@@ -135,6 +134,29 @@ begin
   end if;
   return v_row;
 end $$;
+
+
+create or replace function public.admin_list_marketplace_trust_queue()
+returns jsonb language plpgsql security definer set search_path=pg_catalog,public as $
+declare v_result jsonb;
+begin
+  if not public.is_admin() then raise exception 'Admin access required'; end if;
+  select jsonb_build_object(
+    'verifications',coalesce((select jsonb_agg(jsonb_build_object(
+      'id',r.id,'user_id',r.user_id,'business_name',r.business_name,'verification_type',r.verification_type,
+      'evidence_url',r.evidence_url,'note',r.note,'created_at',r.created_at,
+      'member_name',coalesce(p.display_name,p.full_name,p.username)
+    ) order by r.created_at) from public.seller_verification_requests r left join public.profiles p on p.id=r.user_id where r.status='pending'),'[]'::jsonb),
+    'disputes',coalesce((select jsonb_agg(jsonb_build_object(
+      'id',d.id,'order_id',d.order_id,'opened_by',d.opened_by,'reason',d.reason,'description',d.description,
+      'created_at',d.created_at,'order_status',o.status,'amount',o.amount,
+      'listing_title',l.title
+    ) order by d.created_at) from public.marketplace_disputes d join public.orders o on o.id=d.order_id left join public.listings l on l.id=o.listing_id where d.status in ('open','under_review')),'[]'::jsonb)
+  ) into v_result;
+  return v_result;
+end $;
+revoke all on function public.admin_list_marketplace_trust_queue() from public,anon;
+grant execute on function public.admin_list_marketplace_trust_queue() to authenticated;
 
 drop policy if exists "Authenticated users can create reviews" on public.reviews;
 revoke all on function public.request_seller_verification(text,text,text,text) from public, anon;
