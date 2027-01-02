@@ -170,3 +170,12 @@ body{
  .nav .logo-mark{width:34px;height:34px;flex-basis:34px}
  .nav .logo-word{font-size:17px}
 }
+
+
+/* Global quality layer: accessible focus, reduced motion and small-screen ergonomics. */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #62e7f4;outline-offset:3px;border-radius:8px}
+:where(button,a,input,select,textarea){touch-action:manipulation}
+img,video,iframe{max-width:100%}
+img{height:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:520px){.nav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.menu-trigger,.menu-close,.site-menu-links a,.btn{min-height:44px}.site-menu{width:min(92vw,360px);max-height:calc(100dvh - 84px);overflow-y:auto}input,select,textarea{font-size:16px}}
