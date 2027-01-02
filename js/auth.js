@@ -184,7 +184,8 @@
     }
 
     const destination = safeRedirect(target, "/index.html") === "/" ? "/index.html" : safeRedirect(target, "/index.html");
-    const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
+    const nativeAndroid = /ULMWorkHubAndroid/i.test(navigator.userAgent || "");
+    const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}${nativeAndroid ? "&native=1" : ""}`;
 
     showMessage("Connecting to Google...", "info");
     window.ULMShowAuthTransitionLoader?.("Google লগইন প্রস্তুত হচ্ছে…");
@@ -194,10 +195,7 @@
       options: {
         redirectTo: callback,
         skipBrowserRedirect: false,
-        queryParams: {
-          access_type: "offline",
-          prompt: "select_account"
-        }
+        queryParams: { access_type: "online" }
       }
     });
 
