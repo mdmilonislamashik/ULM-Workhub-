@@ -8,26 +8,20 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.content.Intent
-import android.net.Uri
-import android.view.View
+import android.view.WindowInsets
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.view.WindowManager
 
 /**
  * ULM Workhub Android shell.
- *
- * The production website owns the complete visitor journey:
- * production animation/cover -> production loading -> production login -> production home.
- * There are intentionally no native cover, login, or home screens in this APK.
+ * The production website owns cover -> loading -> login -> home.
  */
 class MainActivity : Activity() {
     private lateinit var webView: WebView
 
     companion object {
         private const val PRODUCTION_URL = "https://ulm-workhub.vercel.app/"
-        private val INTERNAL_HOSTS = setOf(
-            "ulm-workhub.vercel.app",
-            "ulm-workhub-git-main-mdmilonisashiks-projects.vercel.app"
-        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,11 +50,7 @@ class MainActivity : Activity() {
                 ): Boolean {
                     val uri = request?.url ?: return false
                     val scheme = uri.scheme ?: return false
-                    if (scheme == "http" || scheme == "https") {
-                        // Keep the production site and its authentication redirects in one
-                        // WebView so its Supabase session/local storage remains available.
-                        return false
-                    }
+                    if (scheme == "http" || scheme == "https") return false
                     if (scheme == "mailto" || scheme == "tel") {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                         return true
@@ -70,9 +60,43 @@ class MainActivity : Activity() {
             }
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
-        setContentView(webView)
 
-        // Always enter through the production root. Do not load a native intro/login/home.
+        // Keep the website header below Android's status bar/notch area.
+        // Android 15 enforces edge-to-edge for target SDK 35, so apply safe insets
+        // to the WebView container rather than letting the header sit under system UI.
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.rgb(8, 15, 29))
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+            setOnApplyWindowInsetsListener { view, insets ->
+                val topInset: Int
+                val bottomInset: Int
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    val bars = insets.getInsets(
+                        WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()
+                    )
+                    topInset = bars.top + (6 * resources.displayMetrics.density).toInt()
+                    bottomInset = bars.bottom
+                } else {
+                    @Suppress("DEPRECATION")
+                    val top = insets.systemWindowInsetTop
+                    @Suppress("DEPRECATION")
+                    val bottom = insets.systemWindowInsetBottom
+                    topInset = top + (6 * resources.displayMetrics.density).toInt()
+                    bottomInset = bottom
+                }
+                view.setPadding(0, topInset, 0, bottomInset)
+                insets
+            }
+        }
+        setContentView(root)
+        root.requestApplyInsets()
+
         if (savedInstanceState == null) {
             webView.loadUrl(PRODUCTION_URL)
         } else {
@@ -80,19 +104,15 @@ class MainActivity : Activity() {
         }
     }
 
-
     override fun onSaveInstanceState(outState: Bundle) {
         webView.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 
-    @Deprecated("Deprecated in Android API; retained for device back-button compatibility")
+    @Deprecated("Deprecated on modern Android; retained for device back-button compatibility")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
+        if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
+        else super.onBackPressed()
     }
 
     override fun onResume() {
