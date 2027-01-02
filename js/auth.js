@@ -60,6 +60,7 @@
       }
     }
 
+    const googleIdentity = (user.identities || []).find(identity => identity.provider === "google")?.identity_data || {};
     const cached = {
       id: user.id,
       email: user.email || "",
@@ -72,6 +73,9 @@
         profile?.avatar_url ||
         user.user_metadata?.avatar_url ||
         user.user_metadata?.picture ||
+        googleIdentity.avatar_url ||
+        googleIdentity.picture ||
+        googleIdentity.photo_url ||
         "",
       role: profile?.role || "user",
       currency_code: "BDT",
@@ -113,12 +117,30 @@
       return null;
     }
 
+    let cached = null;
     try {
-      await syncLocalUser(user);
+      cached = await syncLocalUser(user);
     } catch (syncError) {
       console.warn("WorkHub session is active; profile cache sync skipped:", syncError);
     }
-    return user;
+
+    // Return the same Supabase user with normalized profile fields so every
+    // WorkHub header can render the account name and Google/profile photo.
+    const googleIdentity = (user.identities || []).find(identity => identity.provider === "google")?.identity_data || {};
+    const avatar = cached?.avatar ||
+      user.user_metadata?.avatar_url ||
+      user.user_metadata?.picture ||
+      googleIdentity.avatar_url ||
+      googleIdentity.picture ||
+      googleIdentity.photo_url ||
+      "";
+    return {
+      ...user,
+      display_name: cached?.name || user.user_metadata?.full_name || user.user_metadata?.name || (user.email || "").split("@")[0],
+      avatar,
+      avatar_url: avatar,
+      role: cached?.role || "user"
+    };
   }
 
   async function register(email, password, name = "") {
