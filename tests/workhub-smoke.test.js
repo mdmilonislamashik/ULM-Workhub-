@@ -32,6 +32,24 @@ test('authentication source retains password, registration and Google flows', ()
   assert.match(auth, /function safeRedirect/);
 });
 
+test('payment handlers only grant access after a matching pending transaction', () => {
+  const subscriptionIpn = fs.readFileSync(path.join(root, 'lib/api-handlers/sslcommerz-ipn.js'), 'utf8');
+  const profileIpn = fs.readFileSync(path.join(root, 'lib/api-handlers/profile-access-ipn.js'), 'utf8');
+  const profileCallback = fs.readFileSync(path.join(root, 'lib/api-handlers/profile-access-callback.js'), 'utf8');
+  for (const source of [subscriptionIpn, profileIpn, profileCallback]) {
+    assert.match(source, /validateSslcommerzPayment/);
+    assert.match(source, /maybeSingle/);
+    assert.match(source, /pending\.user_id !== validation\.userId/);
+  }
+});
+
+test('admin user listing uses service-role admin API only after server authorization', () => {
+  const users = fs.readFileSync(path.join(root, 'lib/api-handlers/users.js'), 'utf8');
+  assert.match(users, /requireUser\(req, \{ admin: true \}\)/);
+  assert.match(users, /serviceClient\(\)/);
+  assert.match(users, /adminDb\.auth\.admin\.listUsers/);
+});
+
 test('SEO sitemap references existing public pages only', () => {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>https:\/\/ulm-workhub\.vercel\.app\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
