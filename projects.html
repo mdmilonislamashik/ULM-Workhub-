@@ -657,23 +657,20 @@
 
         try {
 
+          // The shared browser session is sufficient for page UI; project
+          // queries remain protected by Supabase RLS.
           const {
             data,
             error
-          } = await supabaseClient.auth.getUser();
+          } = await supabaseClient.auth.getSession();
 
-          if (error) {
-
-            console.warn(
-              "[Projects] Auth check:",
-              error.message
-            );
-
+          const user = data?.session?.user || null;
+          if (error && !user) {
+            console.warn("[Projects] Session check:", error.message);
             return null;
-
           }
 
-          return data?.user || null;
+          return user;
 
         } catch (error) {
 
