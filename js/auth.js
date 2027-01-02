@@ -349,7 +349,8 @@
       if (result.ok && result.authenticated) {
         try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
         window.ULMShowAuthTransitionLoader?.("অ্যাকাউন্ট প্রস্তুত হচ্ছে…");
-        const destination = safeRedirect(new URLSearchParams(location.search).get("redirect"), "/index.html");\n        setTimeout(() => location.replace(destination), 500);
+        const destination = safeRedirect(new URLSearchParams(location.search).get("redirect"), "/index.html");
+        setTimeout(() => location.replace(destination), 500);
       }
     });
 
