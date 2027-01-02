@@ -79,8 +79,12 @@
       isAdmin: profile?.role === "admin"
     };
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify(cached));
-    localStorage.setItem("ULMFlix_user", JSON.stringify(cached));
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(cached));
+      localStorage.setItem("ULMFlix_user", JSON.stringify(cached));
+    } catch (storageError) {
+      console.warn("WorkHub profile cache unavailable:", storageError?.message || storageError);
+    }
     return cached;
   }
 
@@ -101,7 +105,13 @@
       return null;
     }
 
-    await syncLocalUser(user);
+    // Authentication must not depend on a profile-table read or local cache write.
+    // Those are presentation conveniences; the Supabase session is the source of truth.
+    try {
+      await syncLocalUser(user);
+    } catch (syncError) {
+      console.warn("WorkHub profile cache sync skipped:", syncError?.message || syncError);
+    }
     return user;
   }
 
