@@ -101,8 +101,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(5, 13, 28)
         window.navigationBarColor = android.graphics.Color.rgb(5, 13, 28)
-        pendingAuthCallback = intent?.data?.takeIf { it.scheme == "ulmworkhub" }
         setContent { WorkhubWebApp(this) }
+        intent?.data?.let { handleAuthIntent(it) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -132,6 +132,10 @@ class MainActivity : ComponentActivity() {
         }
         activeWebView = null
         super.onDestroy()
+    }
+
+    fun installNativeAuthBridge(view: WebView) {
+        view.addJavascriptInterface(NativeAuthBridge(), "ULMNativeAuth")
     }
 
     fun attachWebView(view: WebView) {
@@ -182,7 +186,7 @@ private fun WorkhubWebApp(activity: MainActivity) {
                             isFocusable = true
                             isFocusableInTouchMode = true
                             settings.userAgentString = "${settings.userAgentString} ULMWorkHubAndroid"
-                            addJavascriptInterface(activity.NativeAuthBridge(), "ULMNativeAuth")
+                            activity.installNativeAuthBridge(this)
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.databaseEnabled = true
