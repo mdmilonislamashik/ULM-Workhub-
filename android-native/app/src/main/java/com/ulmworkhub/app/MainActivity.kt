@@ -4,6 +4,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Message
+import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -13,17 +16,18 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 
 private const val START_URL = "https://ulm-workhub.vercel.app/welcome.html"
+private const val TAG = "ULMWorkHubWeb"
 
 class MainActivity : ComponentActivity() {
     private var activeWebView: WebView? = null
@@ -55,7 +56,8 @@ class MainActivity : ComponentActivity() {
         return try {
             filePicker.launch(arrayOf("*/*"))
             true
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not open file picker", error)
             pendingFileCallback = null
             false
         }
@@ -68,7 +70,19 @@ class MainActivity : ComponentActivity() {
         setContent { WorkhubWebApp(this) }
     }
 
+    override fun onPause() {
+        activeWebView?.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        activeWebView?.onResume()
+    }
+
     override fun onDestroy() {
+        pendingFileCallback?.onReceiveValue(null)
+        pendingFileCallback = null
         activeWebView?.apply {
             stopLoading()
             loadUrl("about:blank")
@@ -90,6 +104,12 @@ class MainActivity : ComponentActivity() {
             true
         } else false
     }
+
+    fun openInsideApp(url: String) {
+        if (url.startsWith("https://") || url.startsWith("http://")) {
+            activeWebView?.loadUrl(url)
+        }
+    }
 }
 
 @Composable
@@ -103,20 +123,29 @@ private fun WorkhubWebApp(activity: MainActivity) {
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF050D1C)) {
-            Box(Modifier.fillMaxSize()) {
+            // Android 15 enforces edge-to-edge for targetSdk 35. Apply the status-bar
+            // inset so the website's fixed header is not drawn underneath system icons.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+            ) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
                         WebView(context).apply {
+                            isFocusable = true
+                            isFocusableInTouchMode = true
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.databaseEnabled = true
                             settings.loadsImagesAutomatically = true
                             settings.javaScriptCanOpenWindowsAutomatically = true
-                            settings.setSupportMultipleWindows(false)
+                            settings.setSupportMultipleWindows(true)
                             settings.mediaPlaybackRequiresUserGesture = false
                             settings.allowFileAccess = false
                             settings.allowContentAccess = true
+                            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                             CookieManager.getInstance().setAcceptCookie(true)
                             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
@@ -125,7 +154,6 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                     val uri = request.url
                                     val scheme = uri.scheme?.lowercase()
                                     if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") {
-                                        // Keep OAuth and all website navigation in this shared web session.
                                         return false
                                     }
                                     return try {
@@ -138,6 +166,17 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                     }
                                 }
 
+                                @Suppress("DEPRECATION")
+                                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                                    val uri = Uri.parse(url)
+                                    val scheme = uri.scheme?.lowercase()
+                                    if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "blob" || scheme == "data") return false
+                                    return try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                        true
+                                    } catch (_: Exception) { true }
+                                }
+
                                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                                     loading = true
                                     progress = 8
@@ -146,6 +185,22 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     loading = false
                                     progress = 100
+                                    // Keep links opened with target=_blank/window.open inside this app.
+                                    view?.evaluateJavascript(
+                                        "(function(){document.querySelectorAll('a[target=_blank]').forEach(function(a){a.target='_self'});window.open=function(u){if(u){window.location.href=u}return window};})();",
+                                        null
+                                    )
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: android.webkit.WebResourceError?
+                                ) {
+                                    if (request?.isForMainFrame == true) {
+                                        Log.e(TAG, "Page load failed: ${request.url} / ${error?.description}")
+                                        loading = false
+                                    }
                                 }
                             }
 
@@ -153,6 +208,34 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                     progress = newProgress
                                     loading = newProgress < 100
+                                }
+
+                                override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                                    Log.d(TAG, "JS ${message.message()} at ${message.sourceId()}:${message.lineNumber()}")
+                                    return true
+                                }
+
+                                override fun onCreateWindow(
+                                    view: WebView?,
+                                    isDialog: Boolean,
+                                    isUserGesture: Boolean,
+                                    resultMsg: Message?
+                                ): Boolean {
+                                    if (view == null || resultMsg == null) return false
+                                    val popup = WebView(view.context)
+                                    popup.settings.javaScriptEnabled = true
+                                    popup.settings.domStorageEnabled = true
+                                    popup.webViewClient = object : WebViewClient() {
+                                        override fun shouldOverrideUrlLoading(child: WebView, request: WebResourceRequest): Boolean {
+                                            activity.openInsideApp(request.url.toString())
+                                            child.destroy()
+                                            return true
+                                        }
+                                    }
+                                    val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+                                    transport.webView = popup
+                                    resultMsg.sendToTarget()
+                                    return true
                                 }
 
                                 override fun onShowFileChooser(
