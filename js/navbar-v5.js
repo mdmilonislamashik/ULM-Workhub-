@@ -126,3 +126,13 @@ function applyImageLoadingHints(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyImageLoadingHints,{once:true});
 else applyImageLoadingHints();
+
+function loadWorkHubQualityStyles(){
+ if(document.querySelector('link[data-ulm-quality-styles]'))return;
+ const link=document.createElement("link");
+ link.rel="stylesheet";
+ link.href="/css/quality.css";
+ link.dataset.ulmQualityStyles="1";
+ document.head.appendChild(link);
+}
+loadWorkHubQualityStyles();
