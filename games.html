@@ -1092,6 +1092,14 @@
 
     function getSupabase() {
 
+      // Use the same authenticated client and storage key as every WorkHub page.
+      if (
+        window.SF_SUPABASE &&
+        typeof window.SF_SUPABASE.rpc === "function"
+      ) {
+        return window.SF_SUPABASE;
+      }
+
       if (
         window.supabaseClient &&
         typeof window.supabaseClient.rpc === "function"

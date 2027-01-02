@@ -97,26 +97,26 @@ async function ensurePaymentCenterUser() {
   }
 
 
+  // Read the shared persisted session instead of making a separate Auth
+  // network lookup on each page visit. Payment APIs still verify the token.
   const {
     data,
     error
-  } = await SF_SUPABASE.auth.getUser();
+  } = await SF_SUPABASE.auth.getSession();
 
-
-  if (error || !data?.user) {
-
-    console.error(
-      "[Payment Center] User not authenticated:",
-      error
-    );
-
-    window.location.href = "/login.html";
-
+  const user = data?.session?.user || null;
+  if (error && !user) {
+    console.error("[Payment Center] Session could not be read:", error);
     return null;
   }
 
+  if (!user) {
+    const redirect = encodeURIComponent(location.pathname + location.search + location.hash);
+    window.location.replace("/login.html?redirect=" + redirect);
+    return null;
+  }
 
-  return data.user;
+  return user;
 }
 
 
