@@ -3,7 +3,7 @@
 const OWNER_EMAIL="ulmworkhub@gmail.com";
 function installAuthGate(){
  const p=(location.pathname||"/").replace(/\/+$/,"")||"/";
- const publicPaths=new Set(["/","/welcome.html","/login.html","/register.html","/reset-password.html","/auth-callback.html","/privacy.html","/terms.html","/about.html","/contact.html","/dmca.html"]);
+ const publicPaths=new Set(["/","/welcome.html","/login.html","/register.html","/reset-password.html","/auth-callback.html","/privacy.html","/terms.html","/about.html","/contact.html","/dmca.html","/menu.html"]);
  if(publicPaths.has(p)||p.startsWith("/api/"))return;
  if(window.__ULM_AUTH_GATE__)return;window.__ULM_AUTH_GATE__=true;
  const style=document.createElement("style");style.textContent="html.ulm-auth-pending body{visibility:hidden!important}#ulmAuthGateLoader{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#17294a 0,#080e1b 56%,#050810 100%);color:#eef7ff;font-family:system-ui,sans-serif}#ulmAuthGateLoader .card{display:grid;justify-items:center;gap:13px;padding:26px 32px;border:1px solid #ffffff22;border-radius:22px;background:#101b2bdc}#ulmAuthGateLoader img{width:68px;height:68px}#ulmAuthGateLoader i{width:28px;height:28px;border:3px solid #ffffff22;border-top-color:#54dff5;border-radius:50%;animation:ulmGateSpin .75s linear infinite}@keyframes ulmGateSpin{to{transform:rotate(360deg)}}";document.head.appendChild(style);
