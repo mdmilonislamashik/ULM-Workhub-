@@ -358,7 +358,7 @@
   window.SFLogout = logout;
   window.SFGoogleLogin = googleLogin;
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initializeAuthForms() {
     const loginForm = document.getElementById("loginForm");
     loginForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -453,7 +453,12 @@
     googleRegisterBtn?.addEventListener("click", () => {
       googleLogin("/index.html");
     });
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeAuthForms, { once: true });
+  } else {
+    initializeAuthForms();
+  }
 })();
 
 
