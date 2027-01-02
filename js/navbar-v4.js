@@ -1,6 +1,17 @@
 (() => {
 "use strict";
 const OWNER_EMAIL="ulmworkhub@gmail.com";
+function installAuthGate(){
+ const p=(location.pathname||"/").replace(/\/+$/,"")||"/";
+ const publicPaths=new Set(["/","/welcome.html","/login.html","/register.html","/reset-password.html","/auth-callback.html","/privacy.html","/terms.html","/about.html","/contact.html","/dmca.html","/menu.html"]);
+ if(publicPaths.has(p)||p.startsWith("/api/"))return;
+ if(window.__ULM_AUTH_GATE__)return;window.__ULM_AUTH_GATE__=true;
+ const style=document.createElement("style");style.textContent="html.ulm-auth-pending body{visibility:hidden!important}#ulmAuthGateLoader{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#17294a 0,#080e1b 56%,#050810 100%);color:#eef7ff;font-family:system-ui,sans-serif}#ulmAuthGateLoader .card{display:grid;justify-items:center;gap:13px;padding:26px 32px;border:1px solid #ffffff22;border-radius:22px;background:#101b2bdc}#ulmAuthGateLoader img{width:68px;height:68px}#ulmAuthGateLoader i{width:28px;height:28px;border:3px solid #ffffff22;border-top-color:#54dff5;border-radius:50%;animation:ulmGateSpin .75s linear infinite}@keyframes ulmGateSpin{to{transform:rotate(360deg)}}";document.head.appendChild(style);
+ document.documentElement.classList.add("ulm-auth-pending");
+ const loader=document.createElement("div");loader.id="ulmAuthGateLoader";loader.innerHTML='<div class="card"><img src="/assets/brand/ulm-workhub-mark.svg" alt=""><i></i><strong>ULM WORKHUB</strong><small>অ্যাকাউন্ট যাচাই হচ্ছে…</small></div>';document.documentElement.appendChild(loader);
+ (async()=>{try{const ready=await authReady();if(!ready)throw new Error("Authentication service unavailable");const {data,error}=await window.SF_SUPABASE.auth.getSession();if(error)throw error;if(!data?.session?.user){const target=location.pathname+location.search+location.hash;let welcomeSeen=false;try{welcomeSeen=sessionStorage.getItem("ulmWelcomeSeen")==="1";}catch(e){}if(p==="/index.html"&&!welcomeSeen){location.replace("/welcome.html");return;}location.replace("/login.html?redirect="+encodeURIComponent(target));return;}loader.remove();document.documentElement.classList.remove("ulm-auth-pending");}catch(error){console.error("ULM access gate:",error);location.replace("/login.html?redirect="+encodeURIComponent(location.pathname+location.search+location.hash));}})();
+}
+
 
 function installPageLoader(){
  if(window.__ULM_PAGE_LOADER__)return;window.__ULM_PAGE_LOADER__=true;
@@ -28,7 +39,7 @@ function installPageLoader(){
   if(link.target&&link.target!=="_self"||link.hasAttribute("download"))return;
   let url;try{url=new URL(link.href,location.href)}catch{return}
   if(url.origin!==location.origin||url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
-  show();hideTimer=setTimeout(hide,4500);
+  show();hideTimer=setTimeout(hide,1400);
  },true);
  document.addEventListener("submit",event=>{
   const form=event.target;if(!(form instanceof HTMLFormElement))return;
@@ -37,7 +48,7 @@ function installPageLoader(){
 }
 
 const primary=[
-["Home","/index.html","⌂"],["Jobs","/jobs.html","💼"],["Earn","/earn-hub.html","💰"],
+["Home","/index.html","⌂"],["Opportunity Center","/opportunity-center.html","🌐"],["Jobs","/jobs.html","💼"],["Earn","/earn-hub.html","💰"],
 ["Projects","/projects.html","📁"],["Marketplace","/marketplace.html","🛒"],["Games","/games.html","🎮"],
 ["Wallet","/wallet.html","💳"],["Payment Center","/payment-center.html","▣"],["Dashboard","/dashboard.html","◉"],
 ["Features","/features.html","✦"],["Support","/support.html","🛟"],["Code Lab","/games.html#code-lab","⌘"]
@@ -83,11 +94,11 @@ function styles(){if(document.getElementById("ulm-nav-v3"))return;const s=docume
 @media(max-width:980px){[data-site-nav] .desktop-nav{display:none}}
 @media(max-width:520px){[data-site-nav] .logo-mark{width:38px;height:38px}[data-site-nav] .logo-copy strong{font-size:15px}[data-site-nav] .logo-copy small{font-size:8px}[data-site-nav] .site-menu{right:3%;top:68px}[data-site-nav] .nav-right{gap:6px}[data-site-nav] .ulm-search-trigger{width:38px;height:38px}[data-site-nav] .menu-trigger{width:38px;height:38px}}
 `;document.head.appendChild(s);}
-function build(){installPageLoader();const nav=document.querySelector("[data-site-nav]");if(!nav||nav.dataset.ready==="3")return;nav.dataset.ready="3";styles();const p=path();const link=([label,href,icon])=>'<a class="'+(p===href||(href!=="/"&&p.endsWith(href))?"active":"")+'" href="'+href+'"><span>'+icon+'</span><span>'+label+'</span></a>';
-nav.innerHTML='<a class="logo" href="/index.html" aria-label="ULM WorkHub home"><img class="logo-mark" src="/assets/brand/ulm-workhub-mark.svg" alt="" width="42" height="42"><span class="logo-copy"><strong>ULM <em>WorkHub</em></strong></span></a><div class="desktop-nav">'+primary.slice(0,7).map(x=>'<a class="'+(p===x[1]||(x[1]!=="/"&&p.endsWith(x[1]))?"active":"")+'" href="'+x[1]+'">'+x[2]+' '+x[0]+'</a>').join("")+'</div><div class="nav-right"><div id="navAuth"><a class="btn btn-primary" href="/login.html">Login / Register</a></div><button class="ulm-search-trigger" id="ulmSearchTrigger" type="button" aria-label="Search" aria-expanded="false">⌕</button><button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div><form class="ulm-search-panel" id="ulmSearchPanel" action="/marketplace.html" method="get" hidden><input name="q" type="search" placeholder="Search jobs, services and products…" aria-label="Search WorkHub"><button type="submit">Search</button></form><div class="site-menu" id="siteMenu" hidden><div class="site-menu-head"><b>Explore WorkHub</b><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div><div class="menu-group-label">WorkHub workspace</div><div class="site-menu-links">'+primary.map(link).join("")+'</div><div class="menu-group-label">Account & help</div><div class="site-menu-links"><a href="/login.html"><span>↪</span><span>Sign in / Register</span></a><a href="/privacy.html"><span>🔒</span><span>Privacy</span></a><a href="/terms.html"><span>📄</span><span>Terms</span></a></div></div>';
+function build(){installAuthGate();installPageLoader();const nav=document.querySelector("[data-site-nav]");if(!nav||nav.dataset.ready==="3")return;nav.dataset.ready="3";styles();const p=path();const link=([label,href,icon])=>'<a class="'+(p===href||(href!=="/"&&p.endsWith(href))?"active":"")+'" href="'+href+'"><span>'+icon+'</span><span>'+label+'</span></a>';
+nav.innerHTML='<a class="logo" href="/index.html" aria-label="ULM WorkHub home"><img class="logo-mark" src="/assets/brand/ulm-workhub-mark.svg" alt="" width="42" height="42"><span class="logo-copy"><strong>ULM <em>WorkHub</em></strong></span></a><div class="desktop-nav">'+primary.slice(0,7).map(x=>'<a class="'+(p===x[1]||(x[1]!=="/"&&p.endsWith(x[1]))?"active":"")+'" href="'+x[1]+'">'+x[2]+' '+x[0]+'</a>').join("")+'</div><div class="nav-right"><div id="navAuth"><a class="btn btn-primary" href="/login.html">Login / Register</a></div><button class="ulm-search-trigger" id="ulmSearchTrigger" type="button" aria-label="Search" aria-expanded="false">⌕</button><button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div><form class="ulm-search-panel" id="ulmSearchPanel" action="/marketplace.html" method="get" hidden><input name="q" type="search" placeholder="Search jobs, services and products…" aria-label="Search WorkHub"><button type="submit">Search</button></form><div class="site-menu" id="siteMenu" hidden><div class="site-menu-head"><b>Explore WorkHub</b><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div><div class="menu-group-label">WorkHub workspace</div><div class="site-menu-links">'+primary.map(link).join("")+'</div><div class="menu-group-label">Account & help</div><div class="site-menu-links"><a href="/privacy.html"><span>🔒</span><span>Privacy</span></a><a href="/terms.html"><span>📄</span><span>Terms</span></a></div></div>';
 const menu=nav.querySelector("#siteMenu"),trigger=nav.querySelector("#menuTrigger"),searchTrigger=nav.querySelector("#ulmSearchTrigger"),searchPanel=nav.querySelector("#ulmSearchPanel");
 const setMenu=o=>{menu.hidden=!o;trigger.setAttribute("aria-expanded",String(o));};
-trigger.addEventListener("click",()=>setMenu(menu.hidden));nav.querySelector("#menuClose").addEventListener("click",()=>setMenu(false));
+trigger.addEventListener("click",()=>{if(window.ULMShowPageLoader)window.ULMShowPageLoader();window.location.href="/menu.html";});nav.querySelector("#menuClose").addEventListener("click",()=>setMenu(false));
 searchTrigger.addEventListener("click",()=>{searchPanel.hidden=!searchPanel.hidden;searchTrigger.setAttribute("aria-expanded",String(!searchPanel.hidden));if(!searchPanel.hidden)searchPanel.querySelector("input").focus();});
 document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target))setMenu(false);if(!searchPanel.hidden&&!searchPanel.contains(e.target)&&!searchTrigger.contains(e.target)){searchPanel.hidden=true;searchTrigger.setAttribute("aria-expanded","false");}});
 nav.querySelectorAll('a[href="/games.html#code-lab"]').forEach(a=>a.addEventListener("click",e=>{if(/\/games\.html$/i.test(location.pathname)&&typeof window.ULMWorkHubOpenCodeLab==="function"){e.preventDefault();setMenu(false);window.ULMWorkHubOpenCodeLab();}}));
