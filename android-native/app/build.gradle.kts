@@ -10,8 +10,8 @@ android {
         applicationId = "com.ulmworkhub.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 19
-        versionName = "10.1.0"
+        versionCode = 20
+        versionName = "10.2.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -32,5 +32,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.8.5")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
