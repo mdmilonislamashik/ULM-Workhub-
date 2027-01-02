@@ -135,3 +135,4 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 }
+// Build refresh: official launcher branding and safe top inset.
