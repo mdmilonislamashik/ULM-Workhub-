@@ -51,6 +51,15 @@ test('marketplace payment IPN binds the gateway transaction to its exact order a
   assert.match(source, /completionError/);
 });
 
+test('bKash callback uses matching sandbox mode and requires a matching pending BDT payment', () => {
+  const callback = fs.readFileSync(path.join(root, 'lib/api-handlers/bkash-callback.js'), 'utf8');
+  const create = fs.readFileSync(path.join(root, 'lib/api-handlers/bkash-create.js'), 'utf8');
+  assert.match(callback, /BKASH_SANDBOX.*=== 'true'/);
+  assert.match(callback, /Matching pending bKash payment/);
+  assert.match(callback, /pending\.currency !== 'BDT'/);
+  assert.match(create, /Invalid subscription plan/);
+});
+
 test('account deletion verifies the user then uses the server admin client', () => {
   const source = fs.readFileSync(path.join(root, 'lib/api-handlers/account-delete.js'), 'utf8');
   assert.match(source, /requireUser\(req\)/);
