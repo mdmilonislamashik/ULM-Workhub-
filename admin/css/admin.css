@@ -31,7 +31,7 @@ button{cursor:pointer}
   background:rgba(8,8,8,.88);backdrop-filter:blur(18px);
   border-bottom:1px solid rgba(255,255,255,.07);
 }
-.logo{font-size:21px;font-weight:900;letter-spacing:.7px;color:#fff}
+.logo{font-size:21px;font-weight:900;letter-spacing:.7px;color:#fff;display:inline-flex;align-items:center;gap:9px}.logo::before{content:"";display:inline-block;width:36px;height:36px;flex:0 0 36px;background:url("/assets/brand/ulm-workhub-mark.svg") center/contain no-repeat;filter:drop-shadow(0 4px 9px #20c9f455)}
 .logo span{color:var(--red)}
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:9px}
 .menu-btn{

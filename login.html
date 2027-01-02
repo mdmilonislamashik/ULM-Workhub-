@@ -17,7 +17,7 @@
 </style>
 </head>
 <body><div id="authTransitionLoader" hidden style="position:fixed;inset:0;z-index:999999;display:none;place-items:center;background:radial-gradient(ellipse at 50% 35%,#123e6b 0%,#0a2140 35%,#050d1c 78%,#030814 100%);color:#f4f9ff;font-family:system-ui,sans-serif"><div style="display:grid;justify-items:center;gap:14px"><div style="width:76px;height:76px;border:2px solid #35e2df;border-radius:24px;display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 0 35px #35e2df55">ULM</div><div style="width:29px;height:29px;border:3px solid #ffffff30;border-top-color:#35e2df;border-radius:50%;animation:ulmAuthSpin .75s linear infinite"></div><strong style="letter-spacing:.14em">ULM WORKHUB</strong><small style="color:#a8bfd9">হোম পেজ প্রস্তুত হচ্ছে…</small></div></div><style>@keyframes ulmAuthSpin{to{transform:rotate(360deg)}}</style><main class="auth-page"><section class="auth-card">
-<a class="brandx" href="index.html">ULM<span>WorkHub</span></a>
+<a class="brandx" href="index.html"><img src="/assets/brand/ulm-workhub-mark.svg" alt="" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:9px;filter:drop-shadow(0 4px 12px #20c9f455)">ULM<span>WorkHub</span></a>
 <h1>Welcome back</h1><p class="sub">Sign in to your ULM WorkHub account</p>
 <form id="loginForm" novalidate>
 <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
@@ -59,7 +59,7 @@ window.ULMShowAuthTransitionLoader = function(message) {
   el.hidden=false; el.style.display="grid";
 };
 </script>
-<script src="/js/navbar.js"></script>
+<script src="/js/navbar-v5.js?v=20270102-brand"></script>
 <script src="/js/sw-register.js"></script>
 <script src="js/security-ui.js"></script>
 <script src="/js/ads.js"></script>
