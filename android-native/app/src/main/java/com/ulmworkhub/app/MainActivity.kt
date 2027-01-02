@@ -126,8 +126,7 @@ private fun WelcomeScreen(onEnter: () -> Unit) {
             Icon(Icons.Default.Public, null, tint = Color.White, modifier = Modifier.size(112.dp))
         }
         Spacer(Modifier.height(34.dp))
-        Text("YOUR DIGITAL
-WORK HUB", fontSize = 34.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 40.sp, color = Color.White)
+        Text("YOUR DIGITAL\nWORK HUB", fontSize = 34.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 40.sp, color = Color.White)
         Spacer(Modifier.height(12.dp))
         Text("One place to work, create, connect and grow.", color = Color(0xFFB9CBE3), textAlign = TextAlign.Center)
         Spacer(Modifier.height(44.dp))
