@@ -43,6 +43,21 @@ test('payment handlers only grant access after a matching pending transaction', 
   }
 });
 
+test('marketplace payment IPN binds the gateway transaction to its exact order and buyer', () => {
+  const source = fs.readFileSync(path.join(root, 'lib/api-handlers/order-sslcommerz-ipn.js'), 'utf8');
+  assert.match(source, /validateSslcommerzPayment/);
+  assert.match(source, /gateway\.value_b.*payment\.order_id/);
+  assert.match(source, /gateway\.value_c.*payment\.provider_payment_id/);
+  assert.match(source, /completionError/);
+});
+
+test('account deletion verifies the user then uses the server admin client', () => {
+  const source = fs.readFileSync(path.join(root, 'lib/api-handlers/account-delete.js'), 'utf8');
+  assert.match(source, /requireUser\(req\)/);
+  assert.match(source, /serviceClient\(\)/);
+  assert.match(source, /adminDb\.auth\.admin\.deleteUser/);
+});
+
 test('admin user listing uses service-role admin API only after server authorization', () => {
   const users = fs.readFileSync(path.join(root, 'lib/api-handlers/users.js'), 'utf8');
   assert.match(users, /requireUser\(req, \{ admin: true \}\)/);
