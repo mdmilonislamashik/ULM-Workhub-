@@ -39,10 +39,12 @@ body{background:#070a0f}.premium-wrap{padding:110px 18px 70px}.premium-shell{max
     if (params.get("payment") === "success") msg("Payment completed. Checking access...");
     if (params.get("payment") === "failed") msg("Payment could not be verified. Please try again.", true);
 
-    const { data: userData, error: userError } = await client.auth.getUser();
-    if (userError) console.warn("Premium profile auth check:", userError.message);
+    // Read the same persisted WorkHub session used by every page.
+    // The payment/status endpoints independently validate the bearer token.
+    const { data: sessionData, error: userError } = await client.auth.getSession();
+    if (userError) console.warn("Premium profile session check:", userError.message);
 
-    const user = userData?.user;
+    const user = sessionData?.session?.user || null;
     if (!user) {
       payButtons.forEach(button => button.onclick = () => { location.href = loginUrl(); });
       return;
