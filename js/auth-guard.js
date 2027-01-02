@@ -3,7 +3,7 @@
 
   const PUBLIC = new Set([
     "/","/index.html","/login.html","/register.html","/reset-password.html",
-    "/auth-callback.html","/auth/callback","/about.html","/contact.html",
+    "/auth-callback.html","/auth-callback","/auth/callback","/welcome.html","/menu.html","/about.html","/contact.html",
     "/privacy.html","/terms.html","/dmca.html","/guides.html","/features.html"
   ]);
 
