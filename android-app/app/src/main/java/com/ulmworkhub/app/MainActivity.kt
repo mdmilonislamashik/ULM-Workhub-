@@ -36,10 +36,7 @@ class MainActivity : Activity() {
         window.statusBarColor = android.graphics.Color.rgb(8, 15, 29)
         window.navigationBarColor = android.graphics.Color.rgb(8, 15, 29)
 
-        CookieManager.getInstance().apply {
-            setAcceptCookie(true)
-            setAcceptThirdPartyCookies(createWebViewForCookieConfig(), true)
-        }
+        CookieManager.getInstance().setAcceptCookie(true)
 
         webView = WebView(this).apply {
             setBackgroundColor(android.graphics.Color.rgb(8, 15, 29))
@@ -72,6 +69,7 @@ class MainActivity : Activity() {
                 }
             }
         }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         setContentView(webView)
 
         // Always enter through the production root. Do not load a native intro/login/home.
@@ -82,10 +80,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // Configure third-party cookies against the actual WebView instance.
-    private fun createWebViewForCookieConfig(): WebView {
-        return WebView(this)
-    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         webView.saveState(outState)
