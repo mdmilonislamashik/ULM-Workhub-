@@ -11,7 +11,7 @@ android {
         applicationId 'com.ulmworkhub.app'
         minSdk 24
         targetSdk 35
-        versionCode 13
+        versionCode 14
         versionName '10.0.0'
     }
 
