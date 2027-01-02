@@ -7,7 +7,7 @@
     "dev": "node dev-server.js",
     "start": "node dev-server.js",
     "format": "prettier --write .",
-    "check": "node --check dev-server.js && node --check lib/api-handlers/_sslcommerz-validation.js && node --check lib/api-handlers/create-sslcommerz-session.js && node --check lib/api-handlers/sslcommerz-ipn.js && node --check lib/api-handlers/create-profile-access-session.js && node --check lib/api-handlers/profile-access-ipn.js && node --check lib/api-handlers/profile-access-callback.js && node --check lib/api-handlers/users.js && node --check lib/api-handlers/order-sslcommerz-ipn.js && node --check lib/api-handlers/account-delete.js",
+    "check": "node --check dev-server.js && node --check lib/api-handlers/_sslcommerz-validation.js && node --check lib/api-handlers/create-sslcommerz-session.js && node --check lib/api-handlers/sslcommerz-ipn.js && node --check lib/api-handlers/create-profile-access-session.js && node --check lib/api-handlers/profile-access-ipn.js && node --check lib/api-handlers/profile-access-callback.js && node --check lib/api-handlers/users.js && node --check lib/api-handlers/order-sslcommerz-ipn.js && node --check lib/api-handlers/account-delete.js && node --check lib/api-handlers/bkash-create.js && node --check lib/api-handlers/bkash-callback.js",
     "test": "node --test"
   },
   "devDependencies": {
