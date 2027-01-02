@@ -542,6 +542,7 @@ set price = case id when 'premium_monthly' then 1090 when 'premium_yearly' then 
     currency = 'BDT'
 where id in ('premium_monthly','premium_yearly');
 alter table public.profiles alter column currency_code set default 'BDT';
+update public.profiles set currency_code = 'BDT' where currency_code is null or currency_code = 'USD';
 alter table public.payments alter column currency set default 'BDT';
 alter table public.revenue_events alter column currency set default 'BDT';
 alter table public.subscription_plans alter column currency set default 'BDT';
