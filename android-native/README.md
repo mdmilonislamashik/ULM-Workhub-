@@ -8,3 +8,5 @@ Build locally:
 GitHub Actions builds a debug APK and uploads it as the workflow artifact.
 
 Build retry after Android SDK setup adjustment.
+
+JVM target alignment build retry.
