@@ -40,13 +40,13 @@ class MainActivity : Activity() {
         window.navigationBarColor = bg
         // Version 12 starts a clean first-install flow once after installation/update; launcher uses this same cover logo:
         // animated cover -> login -> home. Later launches keep the signed-in session.
-        if (prefs.getString("intro_flow_version", "") != "12.0.0") {
+        if (prefs.getString("intro_flow_version", "") != "10.0.0") {
             prefs.edit()
                 .remove("intro_seen")
                 .remove("access_token")
                 .remove("refresh_token")
                 .remove("email")
-                .putString("intro_flow_version", "12.0.0")
+                .putString("intro_flow_version", "10.0.0")
                 .apply()
         }
         if (intent?.data != null) {
@@ -292,7 +292,7 @@ class MainActivity : Activity() {
             col.addView(tile, LinearLayout.LayoutParams(-1, dp(64)).apply { bottomMargin = dp(12) })
             tile.setOnClickListener { openWebsite(path) }
         }
-        col.addView(label("ULM Workhub • Version 11.0.0", 11, Color.rgb(112, 135, 163), false).apply {
+        col.addView(label("ULM Workhub • Version 10.0.0", 11, Color.rgb(112, 135, 163), false).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(22), 0, 0)
         })
     }
