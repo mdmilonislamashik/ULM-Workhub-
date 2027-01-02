@@ -223,6 +223,9 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                     val scheme = uri.scheme?.lowercase()
                                     if (scheme == "https" && uri.host in setOf(WORKHUB_HOST, SSL_COMMERZ_HOST, SSL_COMMERZ_SANDBOX_HOST)) return false
                                     if (scheme == "about" && uri.toString() == "about:blank") return false
+                                    if (scheme == "ulmworkhub" || scheme == "mailto" || scheme == "tel") {
+                                        return try { context.startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
+                                    }
                                     if (scheme == "http" || scheme == "https") {
                                         return try { context.startActivity(Intent(Intent.ACTION_VIEW, uri)); true }
                                         catch (_: ActivityNotFoundException) { true } catch (_: Exception) { true }
@@ -236,6 +239,7 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                     val scheme = uri.scheme?.lowercase()
                                     if (scheme == "https" && uri.host in setOf(WORKHUB_HOST, SSL_COMMERZ_HOST, SSL_COMMERZ_SANDBOX_HOST)) return false
                                     if (scheme == "about" && uri.toString() == "about:blank") return false
+                                    if (scheme == "ulmworkhub" || scheme == "mailto" || scheme == "tel") return try { context.startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
                                     if (scheme == "http" || scheme == "https") return try { context.startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
                                     return true
                                 }
@@ -263,6 +267,18 @@ private fun WorkhubWebApp(activity: MainActivity) {
                                 ) {
                                     if (request?.isForMainFrame == true) {
                                         Log.e(TAG, "Page load failed: ${request.url} / ${error?.description}")
+                                        loading = false
+                                        pageError = true
+                                    }
+                                }
+
+                                override fun onReceivedHttpError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    errorResponse: android.webkit.WebResourceResponse?
+                                ) {
+                                    if (request?.isForMainFrame == true && (errorResponse?.statusCode ?: 0) >= 400) {
+                                        Log.e(TAG, "HTTP error: ${errorResponse?.statusCode} for ${request.url}")
                                         loading = false
                                         pageError = true
                                     }
