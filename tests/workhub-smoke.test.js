@@ -50,6 +50,13 @@ test('admin user listing uses service-role admin API only after server authoriza
   assert.match(users, /adminDb\.auth\.admin\.listUsers/);
 });
 
+test('About page copy and metadata describe the digital WorkHub product', () => {
+  const about = fs.readFileSync(path.join(root, 'about.html'), 'utf8');
+  assert.match(about, /digital workspace/i);
+  assert.doesNotMatch(about, /movie discovery and entertainment website/i);
+  assert.match(about, /canonical.*about\.html/i);
+});
+
 test('SEO sitemap references existing public pages only', () => {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>https:\/\/ulm-workhub\.vercel\.app\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
