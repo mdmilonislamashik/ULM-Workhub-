@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  if (!window.supabase) {
+  // Reuse the same client on every WorkHub page; never replace an active session client.\n  if (window.SF_SUPABASE) return;\n\n  if (!window.supabase) {
     console.error("ULM WorkHub: Supabase JS library is not loaded.");
     return;
   }
@@ -27,7 +27,7 @@
     config.SUPABASE_PUBLISHABLE_KEY,
     {
       auth: {
-        persistSession: true,
+        persistSession: true,\n        // Match Supabase JS default key explicitly so every page shares one login.\n        storageKey: `sb-${new URL(config.SUPABASE_URL).hostname.split(".")[0]}-auth-token`,
         autoRefreshToken: true,
         detectSessionInUrl: false,
         flowType: canUsePkce ? "pkce" : "implicit"
