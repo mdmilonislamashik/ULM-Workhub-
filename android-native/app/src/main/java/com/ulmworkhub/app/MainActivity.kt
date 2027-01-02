@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Message
 import android.util.Log
 import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -44,6 +45,39 @@ private const val TAG = "ULMWorkHubWeb"
 class MainActivity : ComponentActivity() {
     private var activeWebView: WebView? = null
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingAuthCallback: Uri? = null
+
+    private inner class NativeAuthBridge {
+        @JavascriptInterface
+        fun openExternal(url: String) {
+            if (!url.startsWith("https://")) return
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (error: Exception) {
+                    Log.e(TAG, "Could not open Google sign-in in browser", error)
+                }
+            }
+        }
+    }
+
+    private fun handleAuthIntent(uri: Uri?) {
+        if (uri?.scheme != "ulmworkhub" || uri.host != "auth-callback") return
+        val code = uri.getQueryParameter("code") ?: run {
+            Log.e(TAG, "OAuth callback did not contain an authorization code")
+            return
+        }
+        val callback = Uri.Builder()
+            .scheme("https")
+            .authority("ulm-workhub.vercel.app")
+            .appendPath("auth-callback")
+            .appendQueryParameter("code", code)
+            .appendQueryParameter("redirect", uri.getQueryParameter("redirect") ?: "/index.html")
+            .build()
+        val view = activeWebView
+        if (view != null) view.post { view.loadUrl(callback.toString()) }
+        else pendingAuthCallback = callback
+    }
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         pendingFileCallback?.onReceiveValue(if (uri == null) null else arrayOf(uri))
@@ -67,7 +101,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(5, 13, 28)
         window.navigationBarColor = android.graphics.Color.rgb(5, 13, 28)
+        pendingAuthCallback = intent?.data?.takeIf { it.scheme == "ulmworkhub" }
         setContent { WorkhubWebApp(this) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAuthIntent(intent.data)
     }
 
     override fun onPause() {
@@ -95,6 +136,10 @@ class MainActivity : ComponentActivity() {
 
     fun attachWebView(view: WebView) {
         activeWebView = view
+        pendingAuthCallback?.let { callback ->
+            pendingAuthCallback = null
+            view.post { view.loadUrl(callback.toString()) }
+        }
     }
 
     fun goBackInWebView(): Boolean {
@@ -136,6 +181,8 @@ private fun WorkhubWebApp(activity: MainActivity) {
                         WebView(context).apply {
                             isFocusable = true
                             isFocusableInTouchMode = true
+                            settings.userAgentString = "${settings.userAgentString} ULMWorkHubAndroid"
+                            addJavascriptInterface(activity.NativeAuthBridge(), "ULMNativeAuth")
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.databaseEnabled = true
