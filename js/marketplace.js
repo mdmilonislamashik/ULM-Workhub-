@@ -5,13 +5,19 @@
 
   async function requireUser() {
     if (!sb) throw new Error('Supabase is not configured.');
-    const { data, error } = await sb.auth.getUser();
-    if (error || !data.user) {
+    // Reuse the single persisted WorkHub session. Database RPC/RLS still
+    // enforces authorization on the server; this is only the browser session check.
+    const { data, error } = await sb.auth.getSession();
+    const user = data?.session?.user || null;
+    if (error && !user) {
+      throw new Error('Your WorkHub session could not be read. Please refresh and try again.');
+    }
+    if (!user) {
       const next = encodeURIComponent(location.pathname + location.search);
-      location.href = `login.html?redirect=${next}`;
+      location.href = `/login.html?redirect=${next}`;
       throw new Error('Please sign in.');
     }
-    return data.user;
+    return user;
   }
 
   async function createOrder(listingId) {
