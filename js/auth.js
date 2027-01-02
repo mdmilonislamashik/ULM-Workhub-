@@ -227,18 +227,22 @@
     }
 
     const destination = safeRedirect(target, "/index.html") === "/" ? "/index.html" : safeRedirect(target, "/index.html");
-    const nativeAndroid = /ULMWorkHubAndroid/i.test(navigator.userAgent || "");
-    const callback = `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}${nativeAndroid ? "&native=1" : ""}`;
+    const nativeAndroid = /ULMWorkHubAndroid/i.test(navigator.userAgent || "") && !!window.ULMNativeAuth;
+    // Native app: return to the app through its verified custom URI, then
+    // exchange the PKCE code inside the original WebView (where the verifier lives).
+    const callback = nativeAndroid
+      ? `ulmworkhub://auth-callback?redirect=${encodeURIComponent(destination)}`
+      : `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
     window.ULMShowAuthTransitionLoader?.("Google লগইন প্রস্তুত হচ্ছে…");
 
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: callback,
-        skipBrowserRedirect: false,
-        queryParams: { access_type: "online" }
+        skipBrowserRedirect: nativeAndroid,
+        queryParams: { access_type: "online", prompt: "select_account" }
       }
     });
 
@@ -249,6 +253,14 @@
       return { ok: false, error };
     }
 
+    if (nativeAndroid) {
+      if (!data?.url) {
+        showMessage("Google sign-in could not be started. Please try again.", "error");
+        return { ok: false };
+      }
+      // Open Google's own sign-in page outside the embedded WebView.
+      window.ULMNativeAuth.openExternal(data.url);
+    }
     return { ok: true };
   }
 
