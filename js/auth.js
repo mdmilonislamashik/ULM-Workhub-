@@ -39,7 +39,7 @@
 
   async function syncLocalUser(user) {
     if (!user) {
-      localStorage.removeItem(SESSION_KEY);
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       return null;
     }
 
@@ -79,11 +79,12 @@
       isAdmin: profile?.role === "admin"
     };
 
+    // Supabase Auth is authoritative; this local profile cache is optional.
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(cached));
       localStorage.setItem("ULMFlix_user", JSON.stringify(cached));
     } catch (storageError) {
-      console.warn("WorkHub profile cache unavailable:", storageError?.message || storageError);
+      console.warn("WorkHub profile cache unavailable:", storageError);
     }
     return cached;
   }
@@ -99,18 +100,23 @@
     const { data, error } = await supabase.auth.getSession();
     const user = data?.session?.user || null;
 
-    if (error || !user) {
-      localStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem("ULMFlix_user");
+    if (!user) {
+      // Do not erase the account cache just because session refresh/storage failed.
+      if (!error) {
+        try {
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem("ULMFlix_user");
+        } catch (storageError) {
+          console.warn("WorkHub cache cleanup skipped:", storageError);
+        }
+      }
       return null;
     }
 
-    // Authentication must not depend on a profile-table read or local cache write.
-    // Those are presentation conveniences; the Supabase session is the source of truth.
     try {
       await syncLocalUser(user);
     } catch (syncError) {
-      console.warn("WorkHub profile cache sync skipped:", syncError?.message || syncError);
+      console.warn("WorkHub session is active; profile cache sync skipped:", syncError);
     }
     return user;
   }
@@ -146,7 +152,8 @@
     if (!data.user) return { ok: false, message: "Account could not be created." };
 
     if (data.session) {
-      await syncLocalUser(data.user);
+      try { await syncLocalUser(data.user); }
+      catch (syncError) { console.warn("Account created; profile cache sync skipped:", syncError); }
       try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
       return {
         ok: true,
@@ -180,7 +187,8 @@
 
     if (error) return { ok: false, message: error.message };
 
-    await syncLocalUser(data.user);
+    try { await syncLocalUser(data.user); }
+    catch (syncError) { console.warn("Login succeeded; profile cache sync skipped:", syncError); }
     try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
     return {
       ok: true,
