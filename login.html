@@ -43,7 +43,7 @@
     if (!error && data?.session?.user) {
       try { sessionStorage.setItem("ulmAuthenticatedJustNow", "1"); } catch (e) {}
       window.ULMShowAuthTransitionLoader?.("সেশন পাওয়া গেছে, হোম পেজ প্রস্তুত হচ্ছে…");
-      window.location.replace("/index.html");
+      const requested = new URLSearchParams(location.search).get("redirect") || "/index.html";\n      const destination = requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\\\") ? requested : "/index.html";\n      window.location.replace(destination);
       return;
     }
   } catch (error) {
