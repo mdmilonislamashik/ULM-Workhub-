@@ -2,4 +2,13 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Sitemap: /sitemap.xml
+Disallow: /dashboard
+Disallow: /wallet
+Disallow: /profile
+Disallow: /settings
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /auth-callback
+
+Sitemap: https://ulm-workhub.vercel.app/sitemap.xml
