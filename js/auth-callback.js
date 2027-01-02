@@ -5,6 +5,17 @@
   const url = new URL(window.location.href);
   const params = url.searchParams;
 
+  // Hand the OAuth code back to Android so its original WebView can complete the PKCE exchange.
+  if (params.get("native") === "1") {
+    const handoff = new URL("ulmworkhub://auth-callback");
+    ["code", "state", "error", "error_description", "redirect"].forEach((key) => {
+      const value = params.get(key);
+      if (value) handoff.searchParams.set(key, value);
+    });
+    window.location.replace(handoff.toString());
+    return;
+  }
+
   function safeRedirect(value) {
     if (!value) return fallback;
     try {
