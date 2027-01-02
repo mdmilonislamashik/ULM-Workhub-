@@ -207,7 +207,12 @@
       password
     });
 
-    if (error) return { ok: false, message: error.message };
+    if (error) {
+      const message = /invalid login credentials/i.test(error.message || "")
+        ? "ইমেইল বা পাসওয়ার্ড সঠিক নয়। Google দিয়ে তৈরি অ্যাকাউন্টে WorkHub পাসওয়ার্ড সেট না থাকলে Forgot your password? থেকে নতুন পাসওয়ার্ড তৈরি করুন।"
+        : error.message;
+      return { ok: false, message };
+    }
 
     try { await syncLocalUser(data.user); }
     catch (syncError) { console.warn("Login succeeded; profile cache sync skipped:", syncError); }
@@ -230,8 +235,11 @@
     const nativeAndroid = /ULMWorkHubAndroid/i.test(navigator.userAgent || "") && !!window.ULMNativeAuth;
     // Native app: return to the app through its custom URI, then exchange
     // the PKCE code inside the original WebView where the verifier is stored.
+    // Always return from Google to the HTTPS callback first. The callback page
+    // then launches the Android deep link, which brings the original app/WebView
+    // back to exchange the PKCE code and retain its verifier.
     const callback = nativeAndroid
-      ? `ulmworkhub://auth-callback?redirect=${encodeURIComponent(destination)}`
+      ? `${appOrigin()}/auth-callback?native=1&redirect=${encodeURIComponent(destination)}`
       : `${appOrigin()}/auth-callback?redirect=${encodeURIComponent(destination)}`;
 
     showMessage("Connecting to Google...", "info");
