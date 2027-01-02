@@ -93,7 +93,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(91,70,210,.2),transparent
 <footer class="footer"><div>ULM WorkHub • কাজ, ব্যবসা, শেখা ও সহায়তার ডিজিটাল কেন্দ্র</div><div class="footer-links"><a href="/about.html">About</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script><script src="/js/supabase-client.js"></script><script src="/js/auth.js"></script>
-<script src="/js/navbar-v5.js"></script><script src="/js/ads.js"></script><script src="/js/sw-register.js"></script>
+<script src="/js/navbar-v5.js?v=20270102-brand"></script><script src="/js/ads.js"></script><script src="/js/sw-register.js"></script>
 <script>
 (()=>{const input=document.getElementById("ocSearch"),cards=[...document.querySelectorAll("#ocGrid .oc-card")],empty=document.getElementById("ocEmpty");if(!input)return;input.addEventListener("input",()=>{const q=input.value.trim().toLocaleLowerCase();let shown=0;cards.forEach(card=>{const hay=(card.innerText+" "+(card.dataset.search||"")).toLocaleLowerCase();const match=!q||hay.includes(q);card.hidden=!match;if(match)shown++;});empty.style.display=shown?"none":"block";});})();
 </script>
