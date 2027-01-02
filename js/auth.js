@@ -88,13 +88,16 @@
     const supabase = getClient();
     if (!supabase) return null;
 
-    const {
-      data: { user },
-      error
-    } = await supabase.auth.getUser();
+    // Read the persisted Supabase session shared by every page on this origin.
+    // getUser() makes an extra network request and can falsely look signed out
+    // during a temporary connection issue; getSession() reads/refreshes the
+    // shared persisted session using Supabase's configured storage key.
+    const { data, error } = await supabase.auth.getSession();
+    const user = data?.session?.user || null;
 
     if (error || !user) {
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem("ULMFlix_user");
       return null;
     }
 
