@@ -20,7 +20,7 @@
     if (!value) return fallback;
     try {
       const decoded = decodeURIComponent(value);
-      if (!decoded.startsWith("/") || decoded.startsWith("//")) return fallback;
+      if (!decoded.startsWith("/") || decoded.startsWith("//") || decoded.includes(String.fromCharCode(92))) return fallback;
       return decoded === "/" ? fallback : decoded;
     } catch {
       return fallback;

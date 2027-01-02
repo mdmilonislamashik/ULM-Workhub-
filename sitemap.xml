@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>/</loc></url>
-<url><loc>/jobs.html</loc></url>
-<url><loc>/marketplace.html</loc></url>
-<url><loc>/guides.html</loc></url>
-<url><loc>/features.html</loc></url>
-<url><loc>/about.html</loc></url>
-<url><loc>/contact.html</loc></url>
-<url><loc>/premium-profile.html</loc></url>
-<url><loc>/monetization.html</loc></url>
-<url><loc>/privacy.html</loc></url>
-<url><loc>/terms.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/about.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/contact.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/features.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/guides.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/jobs.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/marketplace.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/projects.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/earn-hub.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/games.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/support.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/terms.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/privacy.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/dmca.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/reviews.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/premium-profile.html</loc></url>
+  <url><loc>https://ulm-workhub.vercel.app/monetization.html</loc></url>
 </urlset>

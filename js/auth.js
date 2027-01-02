@@ -30,7 +30,7 @@
     if (!value) return fallback;
     try {
       const decoded = decodeURIComponent(value);
-      if (!decoded.startsWith("/") || decoded.startsWith("//")) return fallback;
+      if (!decoded.startsWith("/") || decoded.startsWith("//") || decoded.includes(String.fromCharCode(92))) return fallback;
       return decoded;
     } catch {
       return fallback;
@@ -245,14 +245,25 @@
     showMessage("Connecting to Google...", "info");
     window.ULMShowAuthTransitionLoader?.("Google লগইন প্রস্তুত হচ্ছে…");
 
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: callback,
-        skipBrowserRedirect: nativeAndroid,
-        queryParams: { access_type: "online", prompt: "select_account" }
-      }
-    });
+    let data;
+    let error;
+    try {
+      const response = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: callback,
+          skipBrowserRedirect: nativeAndroid,
+          queryParams: { access_type: "online", prompt: "select_account" }
+        }
+      });
+      data = response.data;
+      error = response.error;
+    } catch (requestError) {
+      const loader = document.getElementById("authTransitionLoader");
+      if (loader) { loader.hidden = true; loader.style.display = "none"; }
+      showMessage(requestError?.message || "Google sign-in could not connect. Please try again.", "error");
+      return { ok: false, error: requestError };
+    }
 
     if (error) {
       const loader=document.getElementById("authTransitionLoader"); if(loader){loader.hidden=true;loader.style.display="none";}
@@ -266,7 +277,14 @@
         showMessage("Google sign-in could not be started. Please try again.", "error");
         return { ok: false };
       }
-      window.ULMNativeAuth.openExternal(data.url);
+      try {
+        window.ULMNativeAuth.openExternal(data.url);
+      } catch (bridgeError) {
+        const loader = document.getElementById("authTransitionLoader");
+        if (loader) { loader.hidden = true; loader.style.display = "none"; }
+        showMessage("Could not open the secure Google sign-in page. Please try again.", "error");
+        return { ok: false, error: bridgeError };
+      }
     }
     return { ok: true };
   }
@@ -404,7 +422,12 @@
       }
 
       const name = document.getElementById("name")?.value || "";
-      const result = await register(email, password, name);
+      let result;
+      try {
+        result = await register(email, password, name);
+      } catch (error) {
+        result = { ok: false, message: error?.message || "Registration failed. Please try again." };
+      }
 
       showMessage(result.message, result.ok ? "success" : "error");
 
@@ -419,7 +442,12 @@
     const forgotPasswordForm = document.getElementById("forgotPasswordForm");
     forgotPasswordForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const result = await resetPassword(document.getElementById("resetEmail")?.value);
+      let result;
+      try {
+        result = await resetPassword(document.getElementById("resetEmail")?.value);
+      } catch (error) {
+        result = { ok: false, message: error?.message || "Password reset request failed. Please try again." };
+      }
       showMessage(result.message, result.ok ? "success" : "error");
     });
 
@@ -447,11 +475,11 @@
 
     googleLoginBtn?.addEventListener("click", () => {
       const target = new URLSearchParams(location.search).get("redirect") || "/index.html";
-      googleLogin(target);
+      googleLogin(target).catch((error) => showMessage(error?.message || "Google sign-in failed. Please try again.", "error"));
     });
 
     googleRegisterBtn?.addEventListener("click", () => {
-      googleLogin("/index.html");
+      googleLogin("/index.html").catch((error) => showMessage(error?.message || "Google sign-in failed. Please try again.", "error"));
     });
   }
   if (document.readyState === "loading") {

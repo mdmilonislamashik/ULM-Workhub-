@@ -118,3 +118,21 @@ const b=host.querySelector("#profileMenuBtn"),d=host.querySelector("#profileDrop
 out.addEventListener("click",async()=>{out.disabled=true;out.textContent="Logging out…";try{if(window.SFAuth?.logout)await window.SFAuth.logout();}catch(e){console.error("WorkHub logout failed",e);out.disabled=false;out.textContent="↪ Logout";return;}["ULM WorkHub_current_user","ULMFlix_current_user","ULMFlix_user"].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("ulm-workhub-return-to");location.replace("/login.html");});}
 document.addEventListener("DOMContentLoaded",build);
 })();
+
+/* Performance defaults for content images; preserve the first image as eager/LCP. */
+function applyImageLoadingHints(){
+ const images=document.querySelectorAll("img:not([loading])");
+ images.forEach((img,index)=>{img.loading=index===0?"eager":"lazy";img.decoding="async";});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyImageLoadingHints,{once:true});
+else applyImageLoadingHints();
+
+function loadWorkHubQualityStyles(){
+ if(document.querySelector('link[data-ulm-quality-styles]'))return;
+ const link=document.createElement("link");
+ link.rel="stylesheet";
+ link.href="/css/quality.css";
+ link.dataset.ulmQualityStyles="1";
+ document.head.appendChild(link);
+}
+loadWorkHubQualityStyles();
